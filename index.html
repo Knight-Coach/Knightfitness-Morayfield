@@ -1555,17 +1555,17 @@ const HERO_VIDEO = 'assets/video/hero-540.mp4';
 // A frame of the hero video, so the card never repeats the hero background photo.
 const HERO_VIDEO_POSTER = 'assets/img/hero-video-poster.webp';
 
-const MEDIA_CDN = 'https://assets.cdn.filesafe.space/zLeKXa3ySYvZybX7yQF8/media/';
-
+// H.264 + AAC, faststart, kept in the repo so phones and Chromium can play them.
+// The HighLevel originals were HEVC and one was 93.7 MB.
 const STORY_VIDEOS = [
-  MEDIA_CDN + '68ca51529fe3cfcf0f5282b7.mp4',
-  MEDIA_CDN + '68ca512f9fe3cf1e3c527f46.mp4',
-  MEDIA_CDN + '69ae60e080d35931b07583a7.mp4',
-  MEDIA_CDN + '69ae60f26be28aeaf90990a4.mp4',
-  MEDIA_CDN + '69ae552d80d35900e0744df3.mp4',
-  MEDIA_CDN + '69ae63566be28a993d09cc4d.mp4',
-  MEDIA_CDN + '69ae55136be28a7cc608577d.mp4',
-  MEDIA_CDN + '668c694eba223d7dc0f8e834.mp4'
+  'assets/video/story-winter-warrior.mp4',
+  'assets/video/story-bike-woman.mp4',
+  'assets/video/story-noticeboard.mp4',
+  'assets/video/story-coach.mp4',
+  'assets/video/story-bikes.mp4',
+  'assets/video/story-hyped.mp4',
+  'assets/video/story-floor.mp4',
+  'assets/video/story-kettlebells.mp4'
 ];
 
 const AVATARS = ['hsl(356 72% 40%)', 'hsl(215 28% 32%)', 'hsl(356 45% 42%)', 'hsl(215 16% 47%)', 'hsl(354 60% 46%)', 'hsl(220 13% 38%)'];
@@ -2038,14 +2038,14 @@ class Component extends DCLogic {
 
   storyData() {
     return [
-        { quote: '“I finally stuck to training”', body: 'Real accountability and coaching made training finally stick.', name: 'Consistency that finally clicked', accent: RED, poster: 'assets/img/story-winter-warrior.webp', video: MEDIA_CDN + '68ca51529fe3cfcf0f5282b7.mp4' },
-        { quote: '“I got my energy back”', body: 'For many members, the biggest win is feeling better every day.', name: 'More energy day to day', accent: RED, poster: 'assets/img/story-bike-woman.webp', video: MEDIA_CDN + '68ca512f9fe3cf1e3c527f46.mp4' },
-        { quote: '“A couple who work out together stay strong together”', body: 'Training together built strength, consistency and momentum.', name: 'Harvey & Linda', accent: RED, poster: 'assets/img/story-noticeboard.webp', video: MEDIA_CDN + '69ae60e080d35931b07583a7.mp4' },
-        { quote: '“It feels like medicine”', body: 'Ruby started for her mental health and found something that truly helped.', name: 'Ruby', accent: RED, poster: 'assets/img/story-coach.webp', video: MEDIA_CDN + '69ae60f26be28aeaf90990a4.mp4' },
-        { quote: '“Group fitness isn’t what I thought it would be”', body: 'Group coaching turned out better than he expected.', name: 'Steve Pretsel', accent: RED, poster: 'assets/img/story-bikes.webp', video: MEDIA_CDN + '69ae552d80d35900e0744df3.mp4' },
-        { quote: '“The hardest part was picking up the phone”', body: 'For anyone still on the fence, this is the story to hear.', name: 'Jo', accent: RED, poster: 'assets/img/story-hyped.webp', video: MEDIA_CDN + '69ae63566be28a993d09cc4d.mp4' },
-        { quote: '“I’m feeling like myself 10 years back”', body: 'Getting energy and confidence back, in his own words.', name: 'Vinay Gosain', accent: RED, poster: 'assets/img/story-floor.webp', video: MEDIA_CDN + '69ae55136be28a7cc608577d.mp4' },
-        { quote: '“Best decision I made”', body: 'A reminder of what can happen when you finally commit.', name: 'Best decision I made', accent: RED, poster: 'assets/img/story-kettlebells.webp', video: MEDIA_CDN + '668c694eba223d7dc0f8e834.mp4' }
+        { quote: '“I finally stuck to training”', body: 'Real accountability and coaching made training finally stick.', name: 'Consistency that finally clicked', accent: RED, poster: 'assets/img/story-winter-warrior.webp', video: STORY_VIDEOS[0] },
+        { quote: '“I got my energy back”', body: 'For many members, the biggest win is feeling better every day.', name: 'More energy day to day', accent: RED, poster: 'assets/img/story-bike-woman.webp', video: STORY_VIDEOS[1] },
+        { quote: '“A couple who work out together stay strong together”', body: 'Training together built strength, consistency and momentum.', name: 'Harvey & Linda', accent: RED, poster: 'assets/img/story-noticeboard.webp', video: STORY_VIDEOS[2] },
+        { quote: '“It feels like medicine”', body: 'Ruby started for her mental health and found something that truly helped.', name: 'Ruby', accent: RED, poster: 'assets/img/story-coach.webp', video: STORY_VIDEOS[3] },
+        { quote: '“Group fitness isn’t what I thought it would be”', body: 'Group coaching turned out better than he expected.', name: 'Steve Pretsel', accent: RED, poster: 'assets/img/story-bikes.webp', video: STORY_VIDEOS[4] },
+        { quote: '“The hardest part was picking up the phone”', body: 'For anyone still on the fence, this is the story to hear.', name: 'Jo', accent: RED, poster: 'assets/img/story-hyped.webp', video: STORY_VIDEOS[5] },
+        { quote: '“I’m feeling like myself 10 years back”', body: 'Getting energy and confidence back, in his own words.', name: 'Vinay Gosain', accent: RED, poster: 'assets/img/story-floor.webp', video: STORY_VIDEOS[6] },
+        { quote: '“Best decision I made”', body: 'A reminder of what can happen when you finally commit.', name: 'Best decision I made', accent: RED, poster: 'assets/img/story-kettlebells.webp', video: STORY_VIDEOS[7] }
       ].map((s) => ({
       ...s,
       hasVideo: !!s.video,

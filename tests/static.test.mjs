@@ -149,10 +149,14 @@ test('each member story has its own poster, carried in data-poster rather than a
   const block = html.match(/storyData\(\) \{\s*return \[([\s\S]*?)\]\.map/);
   assert.ok(block, 'storyData() not found');
   const posters = [...block[1].matchAll(/poster: '([^']+)'/g)].map((m) => m[1]);
-  const videos = [...block[1].matchAll(/video: MEDIA_CDN \+ '([^']+)'/g)].map((m) => m[1]);
-  assert.equal(posters.length, videos.length, 'a story is missing its poster');
+  const videos = [...block[1].matchAll(/video: STORY_VIDEOS\[(\d+)\]/g)].map((m) => Number(m[1]));
+  const hosted = [...html.matchAll(/'assets\/video\/(story-[a-z-]+\.mp4)'/g)].map((m) => m[1]);
+  assert.equal(posters.length, 8, 'expected 8 story posters');
+  assert.deepEqual(videos, [0, 1, 2, 3, 4, 5, 6, 7], 'storyData is not wired to STORY_VIDEOS in order');
   assert.equal(new Set(posters).size, posters.length, `story posters repeat: ${posters.join(', ')}`);
+  assert.equal(new Set(hosted).size, 8, `story videos repeat or are missing: ${hosted.join(', ')}`);
   for (const p of posters) assert.match(p, /^assets\/img\/story-[a-z-]+\.webp$/);
+  for (const v of hosted) assert.match(v, /^story-[a-z-]+\.mp4$/);
   assert.match(html, /<video data-src="\{\{ s\.video \}\}" data-poster="\{\{ s\.poster \}\}"/);
   assert.doesNotMatch(html, /<video\b[^>]*\sposter=/, 'a poster in the HTML is fetched on every route');
 });
