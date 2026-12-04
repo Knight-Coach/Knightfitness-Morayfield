@@ -255,7 +255,8 @@ test('homepage hero actions clear the sticky bar on short phones', async () => {
     assert.ok(fit.headerTop <= 1, `${width}x${height} header starts at ${fit.headerTop}, below a banner`);
     assert.equal(fit.lcpImage, 0, `${width}x${height} still has an image poster`);
     assert.equal(fit.posterPos, 'absolute', `${width}x${height} poster is in normal flow`);
-    assert.ok(fit.posterImage.includes('hero-poster-828'), `${width}x${height} poster image is ${fit.posterImage}`);
+    // DPR 1 here, so every one of these widths gets the small portrait crop.
+    assert.ok(fit.posterImage.includes('hero-group-phone-480'), `${width}x${height} poster image is ${fit.posterImage}`);
     assert.equal(fit.posterOpacity, '1', `${width}x${height} poster never faded in`);
     assert.ok(fit.heroTop >= fit.headerTop, `${width}x${height} hero starts above the header`);
     assert.ok(fit.gap <= 2, `${width}x${height} has a ${fit.gap}px gap under the hero`);
@@ -342,7 +343,6 @@ test('the hero video file is requested only on a wide homepage, and only after l
 });
 
 test('the homepage poster is requested only on the homepage, and only after the headline', async () => {
-  const poster = 'hero-poster';
   const watch = async (path, options) => {
     const page = await browser.newPage({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 2, ...options });
     await page.addInitScript(() => {
@@ -355,7 +355,7 @@ test('the homepage poster is requested only on the homepage, and only after the 
       }).observe({ type: 'largest-contentful-paint', buffered: true });
     });
     const hits = [];
-    await page.route('**/*hero-poster*', (route) => {
+    await page.route('**/*hero-group*', (route) => {
       hits.push(route.request().url().split('/').pop().split('?')[0]);
       return route.continue();
     });
@@ -392,7 +392,7 @@ test('the homepage poster is requested only on the homepage, and only after the 
     const order = path === '/'
       ? await page.evaluate(() => {
           const mark = performance.getEntriesByName('kf-headline')[0];
-          const img = performance.getEntriesByType('resource').find((entry) => entry.name.includes('hero-poster'));
+          const img = performance.getEntriesByType('resource').find((entry) => entry.name.includes('hero-group'));
           return { mark: mark && mark.startTime, img: img && img.startTime };
         })
       : null;
@@ -410,10 +410,141 @@ test('the homepage poster is requested only on the homepage, and only after the 
   assert.equal(home.lcp.aligned, true, 'the early headline is not on top of the real one');
   assert.equal(home.lcp.node, 'H1.kf-early-pad', `largest paint was ${home.lcp.node}`);
   assert.equal(home.motion, '0.2s');
-  assert.deepEqual([...new Set(home.hits)], ['hero-poster-828.avif'], `homepage poster requests: ${home.hits.join(', ')}`);
+  assert.deepEqual([...new Set(home.hits)], ['hero-group-phone-828.avif'], `homepage poster requests: ${home.hits.join(', ')}`);
   const quiet = await watch('/', { reducedMotion: 'reduce' });
   assert.equal(quiet.motion, '0s', `reduced motion still fades the poster (${quiet.motion})`);
   assert.equal(quiet.count, 0);
+});
+
+test('the hero photo is painted once: one background layer per viewport, and the video card has its own still', async () => {
+  const look = async (viewport) => {
+    const page = await browser.newPage({ viewport });
+    await blockExternal(page);
+    const hits = [];
+    page.on('request', (r) => { if (/hero-|story-/.test(r.url())) hits.push(r.url().split('/').pop().split('?')[0]); });
+    await page.goto(base + '/', { waitUntil: 'load' });
+    await page.waitForSelector('#dc-root .kf-hero h1', { timeout: 15000 });
+    await page.waitForTimeout(600);
+    const seen = await page.evaluate(() => {
+      const bg = (el, pseudo) => getComputedStyle(el, pseudo).backgroundImage;
+      const lcp = document.getElementById('kf-lcp');
+      return {
+        lcp: document.querySelectorAll('#kf-lcp').length,
+        lcpSrc: lcp ? lcp.currentSrc.split('/').pop() : '',
+        // Every <img> anywhere that shows a hero photo, the #kf-lcp one included.
+        heroImgs: [...document.querySelectorAll('img')].filter((i) => /hero-/.test(i.currentSrc || i.src || '')).length,
+        htmlBg: bg(document.documentElement),
+        bodyBg: bg(document.body),
+        layer: bg(document.body, '::before'),
+        videoPoster: (document.querySelector('video[data-hero]') || { getAttribute: () => null }).getAttribute('poster')
+      };
+    });
+    await page.close();
+    return { ...seen, hits: [...new Set(hits)] };
+  };
+  const wide = await look({ width: 1280, height: 800 });
+  assert.equal(wide.lcp, 1, 'the desktop hero photo is missing');
+  assert.equal(wide.heroImgs, 1, 'a second <img> repeats the hero photo');
+  assert.match(wide.lcpSrc, /^hero-group-1(1|6)00\.avif$/);
+  assert.equal(wide.htmlBg, 'none', 'the page background repeats the hero photo on desktop');
+  assert.equal(wide.bodyBg, 'none');
+  assert.equal(wide.layer, 'none', 'the phone layer paints on desktop');
+  assert.equal(wide.videoPoster, 'assets/img/hero-video-poster.webp', 'the video card should show its own frame, not the background photo');
+  assert.deepEqual(wide.hits.filter((f) => f.startsWith('hero-group')), [wide.lcpSrc], `desktop hero requests: ${wide.hits.join(', ')}`);
+  const phone = await look({ width: 390, height: 844 });
+  assert.equal(phone.lcp, 0);
+  assert.equal(phone.heroImgs, 0, 'a phone has an image element for the hero photo');
+  assert.equal(phone.htmlBg, 'none');
+  assert.match(phone.layer, /hero-group-phone-(480|828)/);
+  assert.deepEqual(phone.hits.filter((f) => f.startsWith('hero-')), [phone.layer.match(/hero-group-phone-\d+\.avif/)[0]], `phone hero requests: ${phone.hits.join(', ')}`);
+});
+
+test('arriving at the homepage from another route still puts the photo behind the white hero copy', async () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const { page, errors } = await open(base + '/about', viewport);
+    await page.evaluate(() => [...document.querySelectorAll('#dc-root a')].find((a) => a.getAttribute('href') === '/').click());
+    await page.waitForSelector('#dc-root .kf-hero h1');
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => ({
+      cls: document.documentElement.className,
+      lcp: document.querySelectorAll('#kf-lcp').length,
+      layer: getComputedStyle(document.body, '::before').backgroundImage,
+      early: getComputedStyle(document.querySelector('.kf-early')).display,
+      h1: getComputedStyle(document.querySelector('#dc-root .kf-hero h1')).opacity
+    }));
+    assert.match(seen.cls, /kf-photo/, `${viewport.width}px: ${seen.cls}`);
+    if (viewport.width > 760) assert.equal(seen.lcp, 1, 'desktop hero photo was not restored');
+    else assert.match(seen.layer, /hero-group-phone-/, 'phone hero photo was not restored');
+    assert.equal(seen.early, 'none', 'the load-time headline copy reappeared');
+    assert.equal(seen.h1, '1', 'the real headline is hidden');
+    // And leaving the homepage again takes the photo with it.
+    await page.evaluate(() => [...document.querySelectorAll('#dc-root a')].find((a) => a.getAttribute('href') === '/schedule').click());
+    await page.waitForURL(base + '/schedule');
+    assert.equal(await page.locator('#kf-lcp').count(), 0);
+    assert.doesNotMatch(await page.evaluate(() => document.documentElement.className), /kf-home|kf-photo/);
+    assert.deepEqual(errors.filter((e) => !EXTERNAL.test(e)), []);
+    await page.close();
+  }
+});
+
+test('every member story card has its own poster, shown without loading its video', async () => {
+  const { page, errors } = await open(base + '/', { width: 390, height: 844 });
+  await page.waitForFunction(() => document.readyState === 'complete');
+  await page.waitForFunction(() => [...document.querySelectorAll('#dc-root video[data-story]')].every((v) => v.getAttribute('poster')), null, { timeout: 5000 });
+  const cards = await page.evaluate(() => [...document.querySelectorAll('#dc-root video[data-story]')].map((v) => ({
+    data: v.getAttribute('data-poster'), poster: v.getAttribute('poster'), src: v.getAttribute('src'), preload: v.preload
+  })));
+  assert.equal(cards.length, 16, 'the marquee shows each of the 8 stories twice');
+  const first = cards.slice(0, 8).map((c) => c.data);
+  assert.equal(new Set(first).size, 8, `story posters repeat: ${first.join(', ')}`);
+  assert.deepEqual(cards.slice(8).map((c) => c.data), first, 'the second lap should repeat the first');
+  for (const c of cards) {
+    assert.match(c.data, /^assets\/img\/story-[a-z-]+\.webp$/);
+    assert.equal(c.poster, c.data, 'poster was not applied');
+    assert.equal(c.preload, 'none');
+  }
+  // Below the fold on a phone: the stills are there but no card has started its video.
+  assert.ok(cards.every((c) => !c.src), 'a story video was armed before it came near the viewport');
+  assert.deepEqual(errors.filter((e) => !EXTERNAL.test(e)), []);
+  await page.close();
+});
+
+test('opening a member story gives the player a source, and Previous/Next/Close swap and stop it', async () => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const { page, errors } = await open(base + '/', viewport);
+    const modal = '#dc-root video[data-autoplay]';
+    const open3 = await page.evaluate(() => {
+      document.querySelector('[data-marquee]').style.animation = 'none';
+      const card = document.querySelectorAll('#dc-root [data-marquee] > a')[2];
+      card.scrollIntoView({ block: 'center' });
+      card.click();
+      return card.querySelector('video').getAttribute('data-src');
+    });
+    await page.waitForSelector(modal);
+    await page.waitForFunction((sel) => !!document.querySelector(sel).getAttribute('src'), modal, { timeout: 5000 });
+    const label = () => page.evaluate(() => [...document.querySelectorAll('#dc-root span')].map((s) => s.textContent).find((t) => /^Story \d/.test(t)));
+    assert.equal(await page.locator(modal).getAttribute('src'), open3, 'the player is not playing the story that was tapped');
+    assert.equal(await label(), 'Story 3 of 8');
+    await page.locator('#dc-root a', { hasText: 'Next →' }).click();
+    await page.waitForFunction(([sel, was]) => document.querySelector(sel).getAttribute('src') !== was, [modal, open3], { timeout: 5000 });
+    const next = await page.locator(modal).evaluate((v) => ({ src: v.getAttribute('src'), data: v.getAttribute('data-src') }));
+    assert.equal(next.src, next.data, 'Next changed the story but not the video source');
+    assert.equal(await label(), 'Story 4 of 8');
+    await page.locator('#dc-root a', { hasText: '← Previous' }).click();
+    await page.waitForFunction(([sel, want]) => document.querySelector(sel).getAttribute('src') === want, [modal, open3], { timeout: 5000 });
+    const box = await page.locator(modal).evaluate((v) => {
+      window.__storyVideo = v;
+      const r = v.getBoundingClientRect();
+      return { left: r.left, right: r.right, height: r.height, vw: innerWidth, vh: innerHeight };
+    });
+    assert.ok(box.left >= 0 && box.right <= box.vw && box.height <= box.vh * 0.76 + 1, `player does not fit: ${JSON.stringify(box)}`);
+    await page.locator('#dc-root a', { hasText: /^Close$/ }).last().click();
+    await page.waitForFunction((sel) => !document.querySelector(sel), modal);
+    const closed = await page.evaluate(() => ({ paused: window.__storyVideo.paused, src: window.__storyVideo.getAttribute('src') }));
+    assert.deepEqual(closed, { paused: true, src: null }, 'the closed story kept its source');
+    assert.deepEqual(errors.filter((e) => !EXTERNAL.test(e)), []);
+    await page.close();
+  }
 });
 
 test('the get-started photo is requested only on that page', async () => {

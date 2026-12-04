@@ -133,6 +133,34 @@ test('index.html keeps the FILE_MODE fallback that makes local double-click prev
   assert.match(html, /const FILE_MODE = window\.location\.protocol === 'file:'/);
 });
 
+test('the app component defines each lifecycle method once', async () => {
+  // A class body with two methods of the same name keeps only the last, with no warning.
+  // Two componentDidUpdates is how the member stories stopped playing: the first, which
+  // hydrated the story player, was silently replaced by the second.
+  const html = await read('index.html');
+  for (const name of ['componentDidMount', 'componentDidUpdate', 'componentWillUnmount', 'hydrateStoryVideos']) {
+    const defs = html.match(new RegExp(`^\\s+${name}\\s*\\([^)]*\\)\\s*\\{`, 'gm')) || [];
+    assert.equal(defs.length, 1, `${name} is defined ${defs.length} times in index.html`);
+  }
+});
+
+test('each member story has its own poster, carried in data-poster rather than a fetched attribute', async () => {
+  const html = await read('index.html');
+  const block = html.match(/storyData\(\) \{\s*return \[([\s\S]*?)\]\.map/);
+  assert.ok(block, 'storyData() not found');
+  const posters = [...block[1].matchAll(/poster: '([^']+)'/g)].map((m) => m[1]);
+  const videos = [...block[1].matchAll(/video: STORY_VIDEOS\[(\d+)\]/g)].map((m) => Number(m[1]));
+  const hosted = [...html.matchAll(/'assets\/video\/(story-[a-z-]+\.mp4)'/g)].map((m) => m[1]);
+  assert.equal(posters.length, 8, 'expected 8 story posters');
+  assert.deepEqual(videos, [0, 1, 2, 3, 4, 5, 6, 7], 'storyData is not wired to STORY_VIDEOS in order');
+  assert.equal(new Set(posters).size, posters.length, `story posters repeat: ${posters.join(', ')}`);
+  assert.equal(new Set(hosted).size, 8, `story videos repeat or are missing: ${hosted.join(', ')}`);
+  for (const p of posters) assert.match(p, /^assets\/img\/story-[a-z-]+\.webp$/);
+  for (const v of hosted) assert.match(v, /^story-[a-z-]+\.mp4$/);
+  assert.match(html, /<video data-src="\{\{ s\.video \}\}" data-poster="\{\{ s\.poster \}\}"/);
+  assert.doesNotMatch(html, /<video\b[^>]*\sposter=/, 'a poster in the HTML is fetched on every route');
+});
+
 test('vendored React matches the SRI hashes support.js expects from unpkg', async () => {
   const runtime = await read('support.js');
   const html = await read('index.html');
