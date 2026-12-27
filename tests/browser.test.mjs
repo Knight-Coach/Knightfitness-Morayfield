@@ -498,6 +498,45 @@ test('arriving at the homepage from another route still puts the photo behind th
   }
 });
 
+// The homepage's page background is dark (it sits behind the hero photo), so any
+// section without a background of its own shows its dark copy on near-black.
+test('homepage headings and copy contrast with the background they actually sit on', async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { page } = await open(base + '/', viewport);
+    const result = await page.evaluate(() => {
+      const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+      const lum = ([r, g, b]) => {
+        const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const low = [];
+      for (const el of document.querySelectorAll('#dc-root main h2, #dc-root main p')) {
+        if (!el.textContent.trim() || !el.getClientRects().length) continue;
+        // Nearest ancestor that paints something. Photos and gradients are judged by eye, not here.
+        let bg = null;
+        for (let n = el; n; n = n.parentElement) {
+          const s = getComputedStyle(n);
+          if (s.backgroundImage !== 'none') break;
+          const c = rgb(s.backgroundColor);
+          if (c.length === 3 || c[3] > 0.5) { bg = c; break; }
+        }
+        if (!bg) continue;
+        const a = lum(rgb(getComputedStyle(el).color));
+        const b = lum(bg);
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (ratio < 4.5) low.push(`${ratio.toFixed(2)}:1 "${el.textContent.trim().slice(0, 50)}"`);
+      }
+      // The light bands must reach both edges of the window, not just the 1200px column.
+      const bands = [...document.querySelectorAll('#dc-root main section.kf-band')].map((s) => getComputedStyle(s).boxShadow);
+      return { low, bands };
+    });
+    assert.deepEqual(result.low, [], `${viewport.width}px: low-contrast text`);
+    assert.equal(result.bands.length, 3, `${viewport.width}px: expected three light bands`);
+    for (const shadow of result.bands) assert.match(shadow, /0px 0px 0px \d{3,}px/, `${viewport.width}px: band is not full-bleed (${shadow})`);
+    await page.close();
+  }
+});
+
 test('every member story card has its own poster, shown without loading its video', async () => {
   const { page, errors } = await open(base + '/', { width: 390, height: 844 });
   await page.waitForFunction(() => document.readyState === 'complete');
