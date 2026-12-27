@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import {
   ROOT, SITE, read, routesFromIndex, indexableUrls, knownPaths,
-  ENTRY_POINTS, CONFIRMATION_PAGES, LANDING_PAGES, STANDALONE_PAGES, FORM_ORIGIN
+  ENTRY_POINTS, CONFIRMATION_PAGES, STANDALONE_PAGES, FORM_ORIGIN
 } from './helpers.mjs';
 
 const exists = (rel) => access(resolve(ROOT, rel)).then(() => true, () => false);
@@ -75,6 +75,21 @@ test('vercel.json routes the standalone pages before the catch-all, and redirect
   }
 });
 
+test('the retired 6 Week Challenge and 42 Hard pages are gone and their old URLs redirect home', async () => {
+  const cfg = JSON.parse(await read('vercel.json'));
+  for (const source of ['/6-week-challenge', '/42-hard', '/42-hard.html']) {
+    assert.ok(
+      cfg.redirects.some((r) => r.source === source && r.destination === '/' && r.permanent === true),
+      `${source} needs a permanent redirect to /`
+    );
+  }
+  assert.equal(await exists('42-hard.html'), false, '42-hard.html should be deleted');
+  const routes = await routesFromIndex();
+  assert.ok(!routes.some((r) => r.slug === '6-week-challenge'), 'the 6 Week Challenge is still a route');
+  const site = (await Promise.all(['index.html', 'thank-you.html', 'message-received.html', 'sitemap.xml'].map(read))).join('\n');
+  assert.doesNotMatch(site, /\/6-week-challenge|\/42-hard|42 Hard|6 Week Challenge/);
+});
+
 test('index.html keeps the Search Console verification tag and absolute social image URLs', async () => {
   const html = await read('index.html');
   assert.match(html, /<meta name="google-site-verification" content="wPEI4AUmJK-R1IlC3kCtrHCOIJxc0Zu-cQ5fQK8vMT0" \/>/);
@@ -85,7 +100,7 @@ test('index.html keeps the Search Console verification tag and absolute social i
 });
 
 test('local copy does not publish a stale Google review count or the old postal suburb', async () => {
-  const pages = ['index.html', 'thank-you.html', 'message-received.html', '42-hard.html'];
+  const pages = ['index.html', 'thank-you.html', 'message-received.html'];
   for (const file of pages) {
     const html = await read(file);
     assert.doesNotMatch(html, /256 Google|256 five-star|256 locals|256 reasons|from 256|value: '256'|target = 256/);
@@ -285,104 +300,12 @@ for (const page of CONFIRMATION_PAGES) {
   });
 }
 
-// ---------------------------------------------------------------------------
-// The campaign landing pages. Public, indexed, and each one carries its own
-// canonical, social card and structured data because the router's copy of that
-// machinery never runs for them.
-// ---------------------------------------------------------------------------
-
-for (const page of LANDING_PAGES) {
-  test(`${page.file} is indexable and listed in the sitemap`, async () => {
-    const html = await read(page.file);
-    assert.doesNotMatch(html, /noindex/, 'a campaign landing page must be indexable');
-    const xml = await read('sitemap.xml');
-    assert.ok(xml.includes(`${SITE}${page.path}</loc>`), `${page.path} is missing from the sitemap`);
-  });
-
-  test(`${page.file} carries its own canonical, title and social card`, async () => {
-    const html = await read(page.file);
-    assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}${page.path}">`));
-    assert.ok(html.includes(`<title>${page.title}</title>`), `title should be "${page.title}"`);
-    const desc = html.match(/<meta name="description" content="([^"]+)">/);
-    assert.ok(desc && desc[1].length > 60 && desc[1].length <= 165, 'description should be a usable search snippet');
-    // Social scrapers do not execute JavaScript and do not resolve relative
-    // image paths, so these two have to be absolute in the static HTML.
-    assert.match(html, new RegExp(`<meta property="og:image" content="${SITE}/assets/og-image.jpg">`));
-    assert.match(html, new RegExp(`<meta name="twitter:image" content="${SITE}/assets/og-image.jpg">`));
-  });
-
-  test(`${page.file} has valid structured data`, async () => {
-    const html = await read(page.file);
-    const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    assert.ok(block, 'no structured data');
-    const data = JSON.parse(block[1]);
-    assert.equal(data['@type'], 'Event');
-    assert.ok(Date.parse(data.startDate) < Date.parse(data.endDate), 'the event ends before it starts');
-    assert.ok(data.offers.length > 0 && data.offers.every((o) => o.priceCurrency === 'AUD'));
-  });
-
-  test(`${page.file} is reachable from the site rather than orphaned`, async () => {
-    const html = await read('index.html');
-    // A campaign page nothing links to is invisible to anyone who did not click
-    // the ad, and to Google's crawl of the site's internal links.
-    assert.ok(
-      html.includes(`fileHrefFor('${page.path}')`),
-      `nothing in index.html links to ${page.path}`
-    );
-  });
-
-  test(`${page.file} embeds its registration form, or the enquiry form named for this page, with a real URL`, async () => {
-    const html = await read(page.file);
-    if (page.closed) {
-      assert.match(html, /Registrations for this round have closed/);
-      assert.match(html, /href="https:\/\/knightfitness-morayfield\.com\.au\/get-started"/);
-      assert.match(html, /href="tel:\+61482075085"/);
-      assert.doesNotMatch(html, /leadconnectorhq\.com\/widget\/form|msgsndr\.com|form_embed\.js/);
-      return;
-    }
-    if (page.registrationForm) {
-      assert.ok(html.includes(`src="https://api.leadconnectorhq.com/widget/form/${page.registrationForm}"`), 'the paid registration form is not embedded');
-      assert.ok(html.includes("sc.src = 'https://link.msgsndr.com/js/form_embed.js';"), 'the registration form has no embed script to size it and run its submit');
-      assert.doesNotMatch(html, /\/form\/enquiry/, 'a paid registration page must not take sign-ups on the enquiry form');
-      return;
-    }
-    assert.ok(
-      html.includes(`src="${FORM_ORIGIN}/form/enquiry?embed=1&amp;site=morayfield&amp;program=not-sure-yet&amp;fix=program&amp;src=${page.formSource}"`),
-      'the enquiry form is not embedded with this page as its source'
-    );
-  });
-
-  test(`${page.file} makes no numbered scarcity claim`, async () => {
-    const html = await read(page.file);
-    // "18 of 30 spots left" came with the export as an invented default. A count
-    // nobody is updating is a claim the gym cannot stand behind, and it goes
-    // stale the moment it is wrong. Limited-without-a-number is still true.
-    const counted = [...html.matchAll(/[^\w]\d+\s+(?:of\s+\d+\s+)?(?:spots?|places?|seats?)\b/gi)]
-      .map((m) => m[0].trim());
-    assert.deepEqual(counted, [], 'a hard-coded spot count is back on the page');
-  });
-
-  test(`${page.file} pins its countdown to a real, timezone-explicit instant`, async () => {
-    const html = await read(page.file);
-    // Built from local date parts the countdown is wrong by hours for anyone
-    // outside Queensland. Queensland has no daylight saving, so +10:00 is exact.
-    const kickoff = html.match(/const KICKOFF = Date\.parse\('([^']+)'\);/);
-    assert.ok(kickoff, 'KICKOFF not found');
-    assert.match(kickoff[1], /\+10:00$/, 'the kickoff instant must carry the Queensland offset');
-    assert.ok(Number.isFinite(Date.parse(kickoff[1])), 'KICKOFF is not a parseable date');
-    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-    assert.equal(Date.parse(kickoff[1]), Date.parse(data.startDate), 'the countdown and the structured data disagree');
-  });
-}
-
-test('every form but a paid registration is Knight Admin\'s enquiry form, for Morayfield, with a confirmation page to go to', async () => {
+test('every form is Knight Admin\'s enquiry form, for Morayfield, with a confirmation page to go to', async () => {
   const confirmations = new Set(CONFIRMATION_PAGES.map((p) => p.path));
-  const registrations = new Set(LANDING_PAGES.filter((p) => p.registrationForm).map((p) => p.file));
   const sources = new Set();
   for (const entry of ENTRY_POINTS) {
     const html = await read(entry);
-    // A paid registration (42 Hard) is HighLevel's form, which takes the payment on submit; nothing else is.
-    if (!registrations.has(entry)) assert.doesNotMatch(html, /leadconnectorhq\.com\/widget\/form|msgsndr\.com|form_embed\.js/, `${entry} still embeds a HighLevel form`);
+    assert.doesNotMatch(html, /leadconnectorhq\.com\/widget\/form|msgsndr\.com|form_embed\.js/, `${entry} still embeds a HighLevel form`);
     for (const tag of html.match(/<iframe[^>]*data-kf-form[^>]*>/g) ?? []) {
       const src = tag.match(/src="([^"]+)"/)[1].replace(/&amp;/g, '&');
       const url = new URL(src);
@@ -396,9 +319,9 @@ test('every form but a paid registration is Knight Admin\'s enquiry form, for Mo
       assert.ok(confirmations.has(thanks), `${entry}: ${source} goes to ${thanks}, not a confirmation page`);
     }
   }
-  // Home, reviews, get started, contact, the 6 week challenge: each says which page it was.
+  // Home, reviews, get started, contact: each says which page it was.
   assert.deepEqual([...sources].sort(), [
-    'morayfield-6-week-challenge', 'morayfield-contact',
+    'morayfield-contact',
     'morayfield-get-started-3-day-pass', 'morayfield-home-3-day-pass', 'morayfield-reviews'
   ]);
 });

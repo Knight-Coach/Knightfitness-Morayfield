@@ -29,28 +29,11 @@ export const CONFIRMATION_PAGES = [
   }
 ];
 
-/**
- * Campaign landing pages. Also real files outside the router, but unlike the
- * confirmation pages these are public: they are indexed, they are in the
- * sitemap, and they carry their own canonical and social tags.
- */
-export const LANDING_PAGES = [
-  {
-    file: '42-hard.html',
-    path: '/42-hard',
-    title: '42 Hard Challenge — Knight Fitness Morayfield',
-    h1: '42 HARD',
-    // This round's paid registration has closed. The page stays up and points
-    // people at the studio enquiry instead of the HighLevel payment form.
-    closed: true
-  }
-];
-
 /** Knight Admin, which serves the enquiry form every page embeds (/form/enquiry). */
 export const FORM_ORIGIN = 'https://knight-agent.vercel.app';
 
 /** Every page served as its own file rather than rendered by the router. */
-export const STANDALONE_PAGES = [...CONFIRMATION_PAGES, ...LANDING_PAGES];
+export const STANDALONE_PAGES = [...CONFIRMATION_PAGES];
 
 /** The HTML files served directly, as opposed to rendered by the router. */
 export const ENTRY_POINTS = ['index.html', ...STANDALONE_PAGES.map((p) => p.file)];
@@ -77,8 +60,7 @@ export async function routesFromIndex() {
 export async function indexableUrls() {
   const routes = await routesFromIndex();
   return [
-    ...routes.map((r) => (r.slug ? `${SITE}/${r.slug}` : `${SITE}/`)),
-    ...LANDING_PAGES.map((p) => `${SITE}${p.path}`)
+    ...routes.map((r) => (r.slug ? `${SITE}/${r.slug}` : `${SITE}/`))
   ];
 }
 
