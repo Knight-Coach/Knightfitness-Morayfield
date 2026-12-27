@@ -372,6 +372,21 @@ test('the sticky phone bar shows on phones and steps aside while the enquiry for
   }
 });
 
+test('both hero links sit fully above the sticky phone bar on first view', async () => {
+  const { page, context } = await open('/', VIEWPORTS.phone);
+  try {
+    const barTop = await page.locator('[data-kf-mobile-cta]').evaluate((el) => el.getBoundingClientRect().top);
+    for (const name of ['Claim your 3-day pass', 'See the timetable']) {
+      const box = await page.locator('[data-kf-hero]').getByRole('link', { name, exact: true }).boundingBox();
+      assert.ok(box, `the hero is missing "${name}"`);
+      const bottom = box.y + box.height;
+      assert.ok(bottom <= barTop, `"${name}" ends at ${bottom}px, under the sticky bar at ${barTop}px`);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test('the mobile navigation menu opens and closes', async () => {
   const { page, context } = await open('/about', VIEWPORTS.phone);
   try {
