@@ -285,7 +285,7 @@ test('all 8 member stories open the modal and play their own local H.264 video w
 });
 
 test('the before & after lightbox opens, steps and closes', async () => {
-  const { page, context } = await open('/');
+  const { page, context } = await open('/reviews');
   try {
     const cards = page.locator('[data-tf-card]');
     assert.equal(await cards.count(), 4);
@@ -304,36 +304,66 @@ test('the before & after lightbox opens, steps and closes', async () => {
   }
 });
 
-test('the hero video card plays its own clip on desktop and is not loaded on phones', async () => {
-  const wide = await open('/', VIEWPORTS.desktop);
-  try {
-    await wide.page.waitForFunction(
-      () => {
-        const v = document.querySelector('video[data-hero]');
-        return v && v.readyState >= 2 && v.videoWidth > 0;
-      },
-      null,
-      { timeout: 20000 }
-    );
-    const info = await wide.page.evaluate(() => {
-      const v = document.querySelector('video[data-hero]');
-      return { src: new URL(v.currentSrc).pathname, poster: v.getAttribute('poster'), muted: v.muted };
-    });
-    assert.deepEqual(info, { src: '/assets/video/hero-540.mp4', poster: '/assets/img/hero-video-poster.webp', muted: true });
-    const heroImgs = await wide.page.evaluate(() => document.querySelector('main section').querySelectorAll('img').length);
-    assert.equal(heroImgs, 1, 'the hero should paint exactly one photo');
-  } finally {
-    await wide.context.close();
+test('the hero shows one bright, unobstructed member photo at both widths', async () => {
+  for (const viewport of [VIEWPORTS.desktop, VIEWPORTS.phone]) {
+    const { page, context } = await open('/', viewport);
+    try {
+      const hero = await page.evaluate(() => {
+        const section = document.querySelector('[data-kf-hero]');
+        const img = section.querySelector('img');
+        const r = img.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = Math.min(r.top + r.height / 2, innerHeight - 100);
+        const top = document.elementFromPoint(cx, Math.max(cy, r.top + 10));
+        return {
+          imgs: section.querySelectorAll('img').length,
+          videos: section.querySelectorAll('video').length,
+          complete: img.complete && img.naturalWidth > 0,
+          src: img.currentSrc,
+          w: r.width,
+          h: r.height,
+          top: r.top,
+          onTop: top === img || img.contains(top) || top?.tagName === 'PICTURE',
+          bg: getComputedStyle(section).backgroundColor,
+          filter: getComputedStyle(img).filter,
+          opacity: getComputedStyle(img).opacity,
+        };
+      });
+      assert.equal(hero.imgs, 1, 'the hero should paint exactly one photo');
+      assert.equal(hero.videos, 0, 'the hero should not have a video');
+      assert.ok(hero.complete, 'the hero photo did not load');
+      assert.match(hero.src, viewport.width < 768 ? /hero-group-phone-(480|828)\.avif/ : /hero-group-(1100|1600)\.avif/);
+      assert.ok(hero.w > viewport.width * 0.4 && hero.h > 250, `the hero photo is too small (${hero.w}x${hero.h})`);
+      assert.ok(hero.top < viewport.height, 'the hero photo starts below the first screen');
+      assert.ok(hero.onTop, 'something is layered over the hero photo');
+      assert.equal(hero.bg, 'rgb(255, 255, 255)', 'the hero background should be light');
+      assert.equal(hero.filter, 'none');
+      assert.equal(hero.opacity, '1');
+    } finally {
+      await context.close();
+    }
   }
-  const phone = await open('/', VIEWPORTS.phone);
+});
+
+test('the sticky phone bar shows on phones and steps aside while the enquiry form is on screen', async () => {
+  const { page, context } = await open('/', VIEWPORTS.phone);
   try {
-    const requested = [];
-    phone.page.on('request', (r) => r.url().includes('hero-540.mp4') && requested.push(r.url()));
-    await phone.page.waitForTimeout(1500);
-    assert.equal(await phone.page.evaluate(() => document.querySelector('video[data-hero]').getAttribute('src')), null);
-    assert.deepEqual(requested, []);
+    const bar = page.locator('[data-kf-mobile-cta]');
+    assert.ok(await bar.isVisible(), 'the sticky bar is hidden on a phone');
+    assert.equal(await bar.getByRole('link', { name: 'Claim 3 free sessions' }).getAttribute('href'), '/get-started');
+    await page.locator('#book iframe[data-kf-form]').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('[data-kf-mobile-cta]').hasAttribute('data-hide'), null, { timeout: 5000 });
+    assert.equal(await bar.evaluate((el) => el.inert), true, 'the hidden bar can still take focus');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(() => !document.querySelector('[data-kf-mobile-cta]').hasAttribute('data-hide'), null, { timeout: 5000 });
   } finally {
-    await phone.context.close();
+    await context.close();
+  }
+  const desk = await open('/', VIEWPORTS.desktop);
+  try {
+    assert.ok(!(await desk.page.locator('[data-kf-mobile-cta]').isVisible()), 'the sticky bar shows on desktop');
+  } finally {
+    await desk.context.close();
   }
 });
 
@@ -373,7 +403,7 @@ test('the mobile navigation menu opens and closes', async () => {
 
 test('the FAQ accordion toggles', async () => {
   for (const viewport of [VIEWPORTS.desktop, VIEWPORTS.phone]) {
-    const { page, context } = await open('/', viewport);
+    const { page, context } = await open('/your-first-visit', viewport);
     try {
       const items = page.locator('details[data-kf-faq]');
       assert.equal(await items.count(), 6);

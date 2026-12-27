@@ -1,7 +1,8 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
 import Quote from '~/components/kf/Quote.astro';
-import { PAGES, FIRST_VISIT_STEPS } from '~/data/site';
+import Faq from '~/components/kf/Faq.astro';
+import { PAGES, FIRST_VISIT_STEPS, FAQS } from '~/data/site';
 
 const metadata = { title: PAGES.first.title, description: PAGES.first.description };
 ---
@@ -37,6 +38,15 @@ const metadata = { title: PAGES.first.title, description: PAGES.first.descriptio
           ))
         }
       </ol>
+    </div>
+  </section>
+
+  <section class="bg-white pb-16 md:pb-24">
+    <div class="mx-auto max-w-4xl px-5 md:px-6">
+      <h2 class="kf-h2 text-ink">The questions everyone asks first</h2>
+      <div class="mt-8">
+        <Faq items={FAQS} />
+      </div>
     </div>
   </section>
 

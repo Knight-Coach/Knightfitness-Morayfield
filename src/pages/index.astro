@@ -1,35 +1,19 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-import Eyebrow from '~/components/kf/Eyebrow.astro';
 import EnquiryForm from '~/components/kf/EnquiryForm.astro';
-import Faq from '~/components/kf/Faq.astro';
-import ResultCards from '~/components/kf/ResultCards.astro';
-import BeforeAfter from '~/components/kf/BeforeAfter.astro';
 import StoryVideos from '~/components/kf/StoryVideos.astro';
 import {
   PAGES,
   GOOGLE_PROFILE,
-  PHONE_HREF,
   PHONE_HREF_INTL,
   PHONE_DISPLAY,
-  REASSURE,
-  HERO_CHECKS,
-  HERO_STATS,
-  HERO_VIDEO,
-  HERO_VIDEO_POSTER,
-  START_POINTS,
-  COUNTERS,
-  SYSTEM_POINTS,
-  PILLARS,
-  COMPARE_COLUMNS,
-  COMPARE_ROWS,
-  STEPS,
+  EMAIL,
+  STREET,
   REVIEWS,
-  reviewRows,
-  VISIT_FACTS,
+  SCHEDULE_DAYS,
+  OPENING_HOURS,
   DIRECTIONS,
   MAP_EMBED,
-  HOME_FAQS,
 } from '~/data/site';
 
 const metadata = {
@@ -38,9 +22,22 @@ const metadata = {
   canonical: 'https://knightfitness-morayfield.com.au/',
 };
 
-const rows = reviewRows();
-const markClass = (v: string, hi: boolean) =>
-  v === 'Yes' ? (hi ? 'text-emerald-300 font-extrabold' : 'text-emerald-300') : v === 'No' ? 'text-gray-400' : 'text-amber-200';
+// Three Google reviews, shown in full and word for word.
+const HOME_REVIEWS = ['Teresa Sowter', 'Sharon Baker', 'Javier Cabrera'].map((name) => {
+  const r = REVIEWS.find((x) => x.name === name);
+  if (!r) throw new Error(`Google review from ${name} is missing from reviews.json`);
+  return r;
+});
+
+// The timetable reads straight from SCHEDULE_DAYS. On wider screens every time
+// gets its own column, so the same time lines up from one day to the next.
+const toMinutes = (t: string) => {
+  const m = /^(\d+):(\d+)(am|pm)$/.exec(t);
+  if (!m) throw new Error(`Unexpected session time: ${t}`);
+  return ((Number(m[1]) % 12) + (m[3] === 'pm' ? 12 : 0)) * 60 + Number(m[2]);
+};
+const TIME_COLUMNS = [...new Set(SCHEDULE_DAYS.flatMap((d) => d.slots))].sort((a, b) => toMinutes(a) - toMinutes(b));
+const column = (t: string) => TIME_COLUMNS.indexOf(t) + 1;
 
 const schema = {
   '@context': 'https://schema.org',
@@ -71,13 +68,43 @@ const schema = {
     { '@type': 'City', name: 'Narangba' },
   ],
   openingHoursSpecification: [
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '05:00', closes: '05:45' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '06:00', closes: '06:45' },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '05:00',
+      closes: '05:45',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      opens: '06:00',
+      closes: '06:45',
+    },
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '07:00', closes: '07:45' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:30', closes: '10:15' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '16:30', closes: '17:15' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '17:20', closes: '18:05' },
-    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '18:10', closes: '18:55' },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '09:30',
+      closes: '10:15',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '16:30',
+      closes: '17:15',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+      opens: '17:20',
+      closes: '18:05',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+      opens: '18:10',
+      closes: '18:55',
+    },
   ],
   sameAs: [
     'https://facebook.com/p/Knight-Fitness-Morayfield-100090367359324/',
@@ -89,6 +116,8 @@ const schema = {
   isAccessibleForFree: false,
   availableService: { '@type': 'Service', name: 'Coach-led team training', serviceType: 'Group fitness training' },
 };
+
+const HERO_SIZES = '(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 100vw';
 ---
 
 <Layout metadata={metadata}>
@@ -99,7 +128,7 @@ const schema = {
       type="image/avif"
       media="(min-width: 768px)"
       imagesrcset="/assets/img/hero-group-1100.avif 1100w, /assets/img/hero-group-1600.avif 1600w"
-      imagesizes="100vw"
+      imagesizes={HERO_SIZES}
       fetchpriority="high"
     />
     <link
@@ -114,560 +143,303 @@ const schema = {
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
   </Fragment>
 
-  <!-- ============================== HERO ============================== -->
-  <section class="kf-dark relative isolate overflow-hidden bg-ink text-white">
-    <picture>
-      <source
-        media="(max-width: 767px)"
-        type="image/avif"
-        sizes="100vw"
-        srcset="/assets/img/hero-group-phone-480.avif 480w, /assets/img/hero-group-phone-828.avif 828w"
-      />
-      <source
-        media="(max-width: 767px)"
-        type="image/webp"
-        sizes="100vw"
-        srcset="/assets/img/hero-group-phone-480.webp 480w, /assets/img/hero-group-phone-828.webp 828w"
-      />
-      <source
-        type="image/avif"
-        sizes="100vw"
-        srcset="/assets/img/hero-group-1100.avif 1100w, /assets/img/hero-group-1600.avif 1600w"
-      />
-      <source
-        type="image/webp"
-        sizes="100vw"
-        srcset="/assets/img/hero-group-1100.webp 1100w, /assets/img/hero-group-1600.webp 1600w"
-      />
-      <img
-        src="/assets/img/hero-group-1100.webp"
-        alt="Coach-led training at Knight Fitness Morayfield"
-        width="1600"
-        height="1200"
-        fetchpriority="high"
-        decoding="async"
-        class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
-      />
-    </picture>
-    <!-- Scrim: keeps the white copy crisp over the photo at every width. -->
+  <!-- 1. Hero -->
+  <section class="bg-white" data-kf-hero>
     <div
-      class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(3_7_18/0.78)_0%,rgb(3_7_18/0.82)_45%,rgb(3_7_18/0.94)_100%)] md:bg-[linear-gradient(90deg,rgb(3_7_18/0.94)_0%,rgb(3_7_18/0.84)_45%,rgb(3_7_18/0.45)_100%)]"
-      aria-hidden="true"
+      class="mx-auto grid max-w-7xl items-center gap-8 px-5 pt-8 pb-14 md:gap-10 md:px-6 md:pt-16 md:pb-24 lg:grid-cols-[1fr_1.1fr] lg:gap-16"
     >
-    </div>
-
-    <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-10 pb-14 md:px-6 md:pt-16 md:pb-20 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
-      <div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <a
-            href={GOOGLE_PROFILE}
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur hover:bg-white/20"
-          >
-            <span class="kf-stars" aria-hidden="true">★★★★★</span> Rated 5.0 on Google
-          </a>
-          <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white ring-1 ring-white/25">
-            <span class="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span> Taking new members
-          </span>
-        </div>
-        <h1 class="mt-6 text-[2.5rem] leading-[1.04] font-extrabold text-white sm:text-5xl lg:text-[4.1rem]">
-          A coach-led <span class="text-brand-soft">gym in Morayfield</span> for men &amp; women
+      <div class="max-w-xl">
+        <p class="font-semibold text-gray-600">Knight Fitness Morayfield</p>
+        <h1 class="mt-3 text-[2.375rem] leading-[1.05] font-extrabold text-ink sm:text-5xl lg:text-6xl">
+          <span class="whitespace-nowrap">Coach-led</span> training in Morayfield.
         </h1>
-        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-gray-100 md:text-xl">
-          Lose weight, build strength and feel confident again — with coach-led sessions, real accountability, and a room
-          full of locals who notice when you're not there.
+        <p class="mt-5 text-lg leading-relaxed text-gray-700 md:mt-6 md:text-xl">
+          45-minute coach-led sessions for men and women at 125 Morayfield Road. Your first three sessions are free.
         </p>
-        <ul class="mt-6 grid gap-2.5 sm:grid-cols-2">
-          {
-            HERO_CHECKS.map((check) => (
-              <li class="flex items-start gap-2.5 font-medium text-white">
-                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-xs text-white" aria-hidden="true">
-                  ✓
-                </span>
-                {check}
-              </li>
-            ))
-          }
-        </ul>
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="#book" class="kf-btn kf-btn-primary px-7 text-base">Claim your 3-day pass</a>
-          <a href={PHONE_HREF} class="kf-btn kf-btn-ghost-dark px-7 text-base">Call the studio</a>
-        </div>
-        <p class="mt-4 text-sm font-medium text-gray-200">{REASSURE}</p>
-        <dl class="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-white/20 pt-6">
-          {
-            HERO_STATS.map((stat) => (
-              <div>
-                <dt class="sr-only">{stat.label}</dt>
-                <dd class="font-heading text-2xl font-extrabold text-white md:text-3xl">{stat.value}</dd>
-                <dd class="mt-0.5 text-sm text-gray-200">{stat.label}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-
-      <div class="hidden justify-self-end lg:block">
-        <div class="relative w-[340px] overflow-hidden rounded-[28px] bg-black shadow-2xl ring-1 ring-white/15">
-          <video
-            data-hero
-            data-src={HERO_VIDEO}
-            poster={HERO_VIDEO_POSTER}
-            preload="none"
-            muted
-            loop
-            playsinline
-            disablepictureinpicture
-            tabindex="-1"
-            aria-hidden="true"
-            width="540"
-            height="960"
-            class="block aspect-[9/16] w-full object-cover"></video>
-        </div>
-        <div class="relative z-10 -mt-8 ml-6 flex w-[300px] items-center gap-3 rounded-2xl bg-white p-4 text-ink shadow-xl">
-          <span class="text-2xl" aria-hidden="true">🏆</span>
-          <div>
-            <div class="font-heading text-sm font-bold text-ink">Morayfield's highest-rated</div>
-            <a href={GOOGLE_PROFILE} target="_blank" rel="noopener" class="text-sm font-semibold text-brand hover:underline">
-              Rated 5.0 on Google
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== 01 CLAIM ============================== -->
-  <section id="book" class="scroll-mt-20 bg-white py-16 md:py-24">
-    <div class="mx-auto grid max-w-7xl gap-10 px-5 md:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-      <div>
-        <Eyebrow num="01">Claim your pass</Eyebrow>
-        <h2 class="kf-h2 mt-4 text-ink">Three coach-led sessions. On us.</h2>
-        <p class="mt-4 text-lg leading-relaxed text-gray-700">
-          Fill this in and a coach will call you to lock in a time that suits your week. No card details, no lock-in, and
-          no obligation to join afterwards.
-        </p>
-        <ul class="mt-6 space-y-3">
-          {
-            START_POINTS.map((s) => (
-              <li class="flex items-start gap-3 font-medium text-ink">
-                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs text-white" aria-hidden="true">
-                  ✓
-                </span>
-                {s}
-              </li>
-            ))
-          }
-        </ul>
-        <div class="mt-6 flex items-center gap-2">
-          <span class="kf-stars" aria-hidden="true">★★★★★</span>
-          <a href={GOOGLE_PROFILE} target="_blank" rel="noopener" class="font-semibold text-brand hover:underline">
-            Rated 5.0 on Google
+        <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 md:mt-8">
+          <a href="#book" class="kf-btn kf-btn-primary px-7 text-base">Claim a 3-day pass</a>
+          <a
+            href="/schedule"
+            class="font-semibold text-ink underline decoration-gray-400 underline-offset-4 hover:decoration-ink"
+          >
+            See the timetable
           </a>
         </div>
-        <p class="mt-3 text-gray-700">
-          Would rather talk first? <a href={PHONE_HREF_INTL} class="font-semibold text-brand underline">Call {PHONE_DISPLAY}</a>
-        </p>
       </div>
-      <div class="rounded-3xl border border-gray-200 bg-band p-3 shadow-[0_24px_48px_-28px_rgb(0_0_0/0.35)] sm:p-5">
-        <EnquiryForm form="home" height={560} />
-        <p class="mt-3 text-center text-sm font-medium text-gray-600">{REASSURE}</p>
-      </div>
+
+      <picture>
+        <source
+          media="(max-width: 767px)"
+          type="image/avif"
+          sizes="100vw"
+          srcset="/assets/img/hero-group-phone-480.avif 480w, /assets/img/hero-group-phone-828.avif 828w"
+        />
+        <source
+          media="(max-width: 767px)"
+          type="image/webp"
+          sizes="100vw"
+          srcset="/assets/img/hero-group-phone-480.webp 480w, /assets/img/hero-group-phone-828.webp 828w"
+        />
+        <source
+          type="image/avif"
+          sizes={HERO_SIZES}
+          srcset="/assets/img/hero-group-1100.avif 1100w, /assets/img/hero-group-1600.avif 1600w"
+        />
+        <source
+          type="image/webp"
+          sizes={HERO_SIZES}
+          srcset="/assets/img/hero-group-1100.webp 1100w, /assets/img/hero-group-1600.webp 1600w"
+        />
+        <img
+          src="/assets/img/hero-group-1100.webp"
+          alt="A group of Knight Fitness Morayfield members after a session in the studio"
+          width="1600"
+          height="1200"
+          fetchpriority="high"
+          decoding="async"
+          class="aspect-[4/5] w-full rounded-lg object-cover object-[50%_45%] md:aspect-[4/3]"
+        />
+      </picture>
     </div>
   </section>
 
-  <!-- ============================== COUNTERS ============================== -->
-  <section class="bg-band py-12 md:py-14" aria-label="Knight Fitness Morayfield at a glance">
-    <ul class="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-5 md:grid-cols-4 md:px-6">
-      {
-        COUNTERS.map((c) => (
-          <li class="kf-card p-5 text-center md:p-6">
-            <div class="font-heading text-3xl font-extrabold text-brand md:text-4xl">{c.value}</div>
-            <div class="mt-1 text-sm font-medium text-gray-700">{c.label}</div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <!-- ============================== 02 PROBLEM ============================== -->
-  <section class="bg-white py-16 md:py-24">
-    <div class="mx-auto max-w-7xl px-5 md:px-6">
-      <div class="max-w-3xl">
-        <Eyebrow num="02">The real problem</Eyebrow>
-        <h2 class="kf-h2 mt-4 text-ink">You don't need more motivation. You need a better system.</h2>
-        <p class="mt-4 text-lg leading-relaxed text-gray-700">
-          A 24-hour gym gives you access, but no direction. Generic classes give you a workout, but not a plan. Personal
-          training works, until it gets too expensive to keep up. So you start strong, life gets busy, and you're back at
-          square one.
-        </p>
-      </div>
-      <div class="mt-10 grid gap-8 lg:grid-cols-2">
-        <ul class="grid gap-4 sm:grid-cols-2">
-          {
-            SYSTEM_POINTS.map((p) => (
-              <li class="kf-card p-6">
-                <div class="font-heading text-sm font-extrabold text-brand">{p.num}</div>
-                <h3 class="mt-2 text-xl font-bold text-ink">{p.title}</h3>
-                <p class="mt-2 text-gray-700">{p.body}</p>
-              </li>
-            ))
-          }
-        </ul>
-        <div class="kf-dark overflow-hidden rounded-3xl bg-ink text-white">
-          <img
-            src="/assets/img/keri-coaching-43.jpg"
-            alt="Coach Keri spotting a member on the bench press"
-            width="1100"
-            height="825"
-            loading="lazy"
-            decoding="async"
-            class="aspect-[4/3] w-full object-cover"
-          />
-          <div class="p-6 md:p-8">
-            <h3 class="text-2xl font-extrabold text-white">Real coaching. Real accountability.</h3>
-            <dl class="mt-5 grid gap-4 sm:grid-cols-3">
-              {
-                PILLARS.map((pill) => (
-                  <div>
-                    <dt class="font-heading font-bold text-brand-soft">{pill.label}</dt>
-                    <dd class="mt-1 text-sm text-gray-200">{pill.body}</dd>
-                  </div>
-                ))
-              }
-            </dl>
-          </div>
+  <!-- 2. A normal session -->
+  <section class="bg-paper py-16 md:py-24">
+    <div class="mx-auto grid max-w-7xl gap-12 px-5 md:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <div class="max-w-xl">
+        <h2 class="text-3xl leading-tight font-extrabold text-ink md:text-4xl">What a session looks like</h2>
+        <div class="mt-6 space-y-5 text-lg leading-relaxed text-gray-700">
+          <p>
+            Every session runs for 45 minutes, and a coach runs it from the warm-up to the cool-down. They set the plan,
+            watch your technique and scale each movement to you, so a first-timer and a five-year member can train in
+            the same room.
+          </p>
+          <p>
+            Plenty of our members are in their 50s and 60s, and plenty hadn't been inside a gym for years. If you've got
+            a sore back, knee or shoulder, tell your coach before you start and they'll work around it.
+          </p>
+          <p>
+            Sessions rotate between Strength &amp; Conditioning, Fusion, Coach's Choice and Tough Enough. For your first
+            one, bring training clothes, runners, a water bottle and a towel, and come 10 minutes early so a coach can
+            meet you at the front.
+          </p>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== 03 COMPARISON ============================== -->
-  <section class="kf-dark bg-ink py-16 text-white md:py-24">
-    <div class="mx-auto max-w-6xl px-5 md:px-6">
-      <div class="max-w-3xl">
-        <Eyebrow num="03" dark>Why it works better</Eyebrow>
-        <h2 class="kf-h2 mt-4 text-white">Most options give you pieces. We built the whole system.</h2>
-      </div>
-
-      <div class="mt-10 hidden overflow-hidden rounded-2xl ring-1 ring-white/15 md:block">
-        <table class="w-full text-left">
-          <caption class="sr-only">How Knight Fitness compares with a 24hr gym, 1-on-1 PT and big classes</caption>
-          <thead>
-            <tr class="bg-white/5">
-              <th scope="col" class="px-5 py-4 text-sm font-semibold text-gray-200">What matters</th>
-              {
-                COMPARE_COLUMNS.map((c, i) => (
-                  <th
-                    scope="col"
-                    class:list={[
-                      'px-5 py-4 text-center font-heading text-sm font-bold',
-                      i === 0 ? 'bg-brand text-white' : 'text-gray-200',
-                    ]}
-                  >
-                    {c}
-                  </th>
-                ))
-              }
-            </tr>
-          </thead>
-          <tbody>
-            {
-              COMPARE_ROWS.map((row) => (
-                <tr class="border-t border-white/10">
-                  <th scope="row" class="px-5 py-4 font-semibold text-white">
-                    {row.label}
-                  </th>
-                  {row.cells.map((v, i) => (
-                    <td class:list={['px-5 py-4 text-center font-semibold', i === 0 && 'bg-white/[0.07]', markClass(v, i === 0)]}>{v}</td>
-                  ))}
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="mt-8 md:hidden">
-        <p class="text-gray-200">How Knight Fitness compares. Each card is one thing members ask about.</p>
-        <ul class="mt-4 space-y-3">
-          {
-            COMPARE_ROWS.map((row) => (
-              <li class="rounded-2xl bg-white/5 p-4 ring-1 ring-white/15">
-                <h3 class="font-heading font-bold text-white">{row.label}</h3>
-                <dl class="mt-3 grid grid-cols-2 gap-2">
-                  {row.cells.map((v, i) => (
-                    <div class:list={['rounded-xl px-3 py-2', i === 0 ? 'bg-brand' : 'bg-white/5']}>
-                      <dt class:list={['text-xs', i === 0 ? 'text-white' : 'text-gray-300']}>{COMPARE_COLUMNS[i]}</dt>
-                      <dd class:list={['font-semibold', i === 0 ? 'text-white' : markClass(v, false)]}>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="mt-10 flex flex-col items-start gap-4 rounded-2xl bg-white/5 p-6 ring-1 ring-white/15 md:flex-row md:items-center md:justify-between">
-        <p class="text-lg font-semibold text-white">
-          Try the whole system for three sessions — coach-led, free, no lock-in.
-        </p>
-        <a href="/get-started" class="kf-btn kf-btn-primary shrink-0">Claim your pass →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== 04 STEPS ============================== -->
-  <section class="bg-band py-16 md:py-24">
-    <div class="mx-auto max-w-7xl px-5 md:px-6">
-      <div class="max-w-3xl">
-        <Eyebrow num="04">No scary gym process</Eyebrow>
-        <h2 class="kf-h2 mt-4 text-ink">Starting here is simple</h2>
-        <p class="mt-4 text-lg leading-relaxed text-gray-700">
-          Haven't trained in years? Nervous about gyms? Not sure what to do? That is exactly who this place is built for.
-        </p>
-        <a href="/your-first-visit" class="mt-4 inline-block font-semibold text-brand underline underline-offset-4">
-          Read the full first-visit walkthrough →
+        <a
+          href="/your-first-visit"
+          class="mt-7 inline-block font-semibold text-brand underline underline-offset-4 hover:text-brand-dark"
+        >
+          What happens on your first visit
         </a>
       </div>
-      <ol class="mt-10 grid gap-5 md:grid-cols-3">
-        {
-          STEPS.map((step) => (
-            <li class="kf-card overflow-hidden">
-              <div class="relative">
-                <img src={step.img} alt={step.alt} width="1100" height="825" loading="lazy" decoding="async" class="aspect-[4/3] w-full object-cover" />
-                <span class="absolute top-4 left-4 rounded-full bg-brand px-3 py-1 font-heading text-sm font-extrabold text-white">
-                  {step.num}
-                </span>
-              </div>
-              <div class="p-6">
-                <h3 class="text-xl font-bold text-ink">{step.title}</h3>
-                <p class="mt-2 text-gray-700">{step.body}</p>
-              </div>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
 
-  <!-- ============================== QUOTE ============================== -->
-  <section class="bg-white py-14 md:py-20">
-    <figure class="mx-auto max-w-4xl px-5 text-center md:px-6">
-      <div class="kf-stars text-xl" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-      <blockquote class="mt-4 font-heading text-2xl leading-snug font-bold text-ink md:text-3xl">
-        “I am 55 years young and was terrified returning to a gym. The coaches made me feel comfortable and supported
-        throughout the whole experience.”
-      </blockquote>
-      <figcaption class="mt-6 inline-flex items-center gap-3 text-left">
-        <span class="flex h-11 w-11 items-center justify-center rounded-full bg-brand font-heading font-bold text-white" aria-hidden="true">TS</span>
-        <span>
-          <span class="block font-semibold text-ink">Teresa S</span>
-          <span class="block text-sm text-gray-600">Google review</span>
-        </span>
-      </figcaption>
-    </figure>
-  </section>
-
-  <!-- ============================== 05 RESULTS ============================== -->
-  <section class="bg-band py-16 md:py-24">
-    <div class="mx-auto max-w-7xl px-5 md:px-6">
-      <div class="max-w-3xl">
-        <Eyebrow num="05">Real member results</Eyebrow>
-        <h2 class="kf-h2 mt-4 text-ink">Names, numbers, no fine print</h2>
-        <p class="mt-4 text-lg text-gray-700">Real Morayfield locals, measured at the start and the end of a six-week block.</p>
-      </div>
-      <div class="mt-10">
-        <ResultCards />
-      </div>
-      <div class="mt-6">
-        <BeforeAfter />
+      <div class="grid grid-cols-2 gap-3 sm:gap-4">
+        <figure class="col-span-2">
+          <picture>
+            <source
+              type="image/avif"
+              sizes="(min-width: 1280px) 680px, (min-width: 1024px) 55vw, 100vw"
+              srcset="/assets/img/keri-coaching-600.avif 600w, /assets/img/keri-coaching-800.avif 800w, /assets/img/keri-coaching-1100.avif 1100w"
+            />
+            <source
+              type="image/webp"
+              sizes="(min-width: 1280px) 680px, (min-width: 1024px) 55vw, 100vw"
+              srcset="/assets/img/keri-coaching-600.webp 600w, /assets/img/keri-coaching-800.webp 800w, /assets/img/keri-coaching-1100.webp 1100w"
+            />
+            <img
+              src="/assets/img/keri-coaching-43.jpg"
+              alt="Coach Keri spotting a member on the bench press"
+              width="1100"
+              height="825"
+              loading="lazy"
+              decoding="async"
+              class="aspect-[4/3] w-full rounded-lg object-cover"
+            />
+          </picture>
+          <figcaption class="mt-2 text-sm text-gray-600">Coach Keri spotting a member on the bench.</figcaption>
+        </figure>
+        <img
+          src="/assets/img/session-group.jpg"
+          alt="A coach-led team training session in progress"
+          width="1100"
+          height="784"
+          loading="lazy"
+          decoding="async"
+          class="aspect-[4/3] w-full rounded-lg object-cover"
+        />
+        <img
+          src="/assets/img/community.jpg"
+          alt="Knight Fitness members together after a session"
+          width="1100"
+          height="825"
+          loading="lazy"
+          decoding="async"
+          class="aspect-[4/3] w-full rounded-lg object-cover"
+        />
       </div>
     </div>
   </section>
 
-  <!-- ============================== 06 STORIES ============================== -->
+  <!-- 3. Member stories and Google reviews -->
   <section id="stories" class="bg-white py-16 md:py-24">
     <div class="mx-auto max-w-7xl px-5 md:px-6">
-      <div class="max-w-3xl">
-        <Eyebrow num="06">Video testimonials</Eyebrow>
-        <h2 class="kf-h2 mt-4 text-ink">Member stories</h2>
-        <p class="mt-4 text-lg text-gray-700">Hear it from the people behind the results. Tap any story to watch.</p>
+      <div class="max-w-2xl">
+        <h2 class="text-3xl leading-tight font-extrabold text-ink md:text-4xl">From our members</h2>
+        <p class="mt-4 text-lg leading-relaxed text-gray-700">
+          Short videos from people who train here. Tap one to watch.
+        </p>
       </div>
       <div class="mt-10">
         <StoryVideos />
       </div>
-    </div>
-  </section>
 
-  <!-- ============================== 07 GOOGLE REVIEWS ============================== -->
-  <section class="overflow-hidden bg-band py-16 md:py-24">
-    <div class="mx-auto flex max-w-7xl flex-col gap-6 px-5 md:flex-row md:items-end md:justify-between md:px-6">
-      <div>
-        <Eyebrow num="07">Google reviews</Eyebrow>
-        <h2 class="kf-h2 mt-4 text-ink">What members are saying</h2>
-      </div>
-      <div class="flex flex-wrap items-center gap-4">
-        <div class="flex items-center gap-2">
-          <span class="font-heading text-4xl font-extrabold text-ink">5.0</span>
-          <span class="kf-stars text-lg" aria-hidden="true">★★★★★</span>
-        </div>
-        <a href={GOOGLE_PROFILE} target="_blank" rel="noopener" class="font-semibold text-brand underline underline-offset-4">
-          Rated 5.0 on Google
-        </a>
-        <a href="/reviews" class="kf-btn kf-btn-outline">Read all {REVIEWS.length} reviews →</a>
-      </div>
-    </div>
-    <div class="mt-10 space-y-4">
-      {
-        rows.map((row, ri) => (
-          <div class="kf-marquee-wrap overflow-hidden">
-            <div class="kf-marquee" data-reverse={ri === 1 ? '' : undefined} style={`--kf-marquee-speed:${[90, 105, 95][ri]}s`}>
-              {[0, 1].map((copy) => (
-                <ul class="flex gap-4" aria-hidden={copy === 1 ? 'true' : undefined}>
-                  {row.map((r) => (
-                    <li class="kf-card w-[300px] shrink-0 p-5 sm:w-[340px]">
-                      <div class="flex items-center gap-3">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink font-heading text-sm font-bold text-white" aria-hidden="true">
-                          {r.initials}
-                        </span>
-                        <div class="min-w-0">
-                          <div class="truncate font-semibold text-ink">{r.name}</div>
-                          <div class="text-sm text-gray-600">{r.ago}</div>
-                        </div>
-                        <span class="kf-stars ml-auto text-sm" aria-hidden="true">★★★★★</span>
-                      </div>
-                      <p class="mt-3 text-[15px] leading-relaxed text-gray-700">{r.quote}</p>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <!-- ============================== 08 VISIT ============================== -->
-  <section class="bg-white py-16 md:py-24">
-    <div class="mx-auto grid max-w-7xl gap-10 px-5 md:px-6 lg:grid-cols-2 lg:gap-14">
-      <div>
-        <Eyebrow num="08">Visit us</Eyebrow>
-        <h2 class="kf-h2 mt-4 text-ink">On Morayfield Road, with free parking at the door</h2>
-        <p class="mt-4 text-lg leading-relaxed text-gray-700">
-          Easy to find, with plenty of free on-site car parking, and built for people who want coaching, accountability
-          and real results.
+      <div
+        class="mt-20 flex flex-col gap-3 border-t border-gray-200 pt-12 md:flex-row md:items-baseline md:justify-between"
+      >
+        <h3 class="text-2xl font-extrabold text-ink">A few of our Google reviews</h3>
+        <p class="text-gray-700">
+          <a
+            href={GOOGLE_PROFILE}
+            target="_blank"
+            rel="noopener"
+            class="font-semibold text-ink underline underline-offset-4"
+          >
+            Rated 5.0 on Google
+          </a>
+          <span aria-hidden="true" class="mx-2 text-gray-400">·</span>
+          <a href="/reviews" class="font-semibold text-brand underline underline-offset-4"
+            >Read all {REVIEWS.length} reviews</a
+          >
         </p>
-        <dl class="mt-8 grid gap-5 sm:grid-cols-2">
-          {
-            VISIT_FACTS.map((f) => (
-              <div>
-                <dt class="text-sm font-bold tracking-wider text-gray-600 uppercase">{f.label}</dt>
-                <dd class="mt-1 font-semibold text-ink">
-                  {f.href ? (
-                    <a href={f.href} class="text-brand underline underline-offset-4 [overflow-wrap:anywhere]">
-                      {f.value}
-                    </a>
-                  ) : (
-                    f.value
-                  )}
-                </dd>
+      </div>
+      <ul class="mt-8 grid gap-10 md:grid-cols-3 md:gap-12">
+        {
+          HOME_REVIEWS.map((r) => (
+            <li>
+              <figure>
+                <blockquote class="text-[17px] leading-relaxed whitespace-pre-line text-gray-800">
+                  “{r.text}”
+                </blockquote>
+                <figcaption class="mt-4 text-sm text-gray-600">
+                  <span class="font-semibold text-ink">{r.name}</span>, Google review, {r.ago}
+                </figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Weekly timetable -->
+  <section id="timetable" class="bg-paper py-16 md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl">
+          <h2 class="text-3xl leading-tight font-extrabold text-ink md:text-4xl">Weekly timetable</h2>
+          <p class="mt-4 text-lg leading-relaxed text-gray-700">
+            Every session is 45 minutes and coach-led. Come to whichever times suit your week. There are no sessions on
+            Sunday.
+          </p>
+        </div>
+        <a href="/schedule" class="font-semibold text-brand underline underline-offset-4 hover:text-brand-dark">
+          Session types and full timetable
+        </a>
+      </div>
+
+      <ul class="mt-10 border-b border-gray-300" data-kf-timetable>
+        {
+          SCHEDULE_DAYS.map((day) => (
+            <li class="grid gap-x-6 gap-y-3 border-t border-gray-300 py-5 md:grid-cols-[9rem_6.5rem_1fr] md:items-baseline">
+              <div class="flex items-baseline justify-between gap-3 md:contents">
+                <h3 class="text-lg font-bold text-ink">{day.name}</h3>
+                <p class="text-sm text-gray-600">{day.count}</p>
               </div>
-            ))
-          }
-        </dl>
-        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href={DIRECTIONS} target="_blank" rel="noopener" class="kf-btn kf-btn-primary">Get directions</a>
-          <a href={PHONE_HREF_INTL} class="kf-btn kf-btn-outline">Call now</a>
+              <ul class="grid grid-cols-3 gap-x-4 gap-y-2 md:grid-cols-7" aria-label={`${day.name} session times`}>
+                {day.slots.map((time) => (
+                  <li
+                    class="font-heading font-bold text-ink tabular-nums md:[grid-column:var(--col)]"
+                    style={`--col:${column(time)}`}
+                  >
+                    {time}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Enquiry form -->
+  <section id="book" class="scroll-mt-20 bg-white py-16 md:py-24">
+    <div class="mx-auto grid max-w-7xl gap-12 px-5 md:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+      <div>
+        <h2 class="text-3xl leading-tight font-extrabold text-ink md:text-4xl">Claim your 3-day pass</h2>
+        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-gray-700">
+          Leave your details and a coach, usually Keri or Hannah, will call you to find a time that suits. Your first
+          three sessions are free and there's no lock-in contract.
+        </p>
+        <div class="mt-8 rounded-lg border border-gray-200 p-2 sm:p-4">
+          <EnquiryForm form="home" height={560} />
         </div>
       </div>
-      <div class="space-y-4">
-        <img
-          src="/assets/img/sign.jpg"
-          alt="The Knight Fitness sign above the Morayfield Road entrance"
-          width="1400"
-          height="533"
-          loading="lazy"
-          decoding="async"
-          class="w-full rounded-2xl object-cover"
-        />
+
+      <div>
+        <h3 class="text-xl font-bold text-ink">Find us</h3>
+        <dl class="mt-5 space-y-5 text-gray-700">
+          <div>
+            <dt class="text-sm font-semibold text-gray-600">Address</dt>
+            <dd class="mt-1 text-ink">
+              {STREET}
+              <span class="block text-gray-700">Plenty of free on-site car parking at the door.</span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-semibold text-gray-600">Phone</dt>
+            <dd class="mt-1">
+              <a href={PHONE_HREF_INTL} class="font-semibold text-ink underline underline-offset-4">{PHONE_DISPLAY}</a>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-semibold text-gray-600">Email</dt>
+            <dd class="mt-1">
+              <a
+                href={`mailto:${EMAIL}`}
+                class="font-semibold text-ink underline underline-offset-4 [overflow-wrap:anywhere]">{EMAIL}</a
+              >
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-semibold text-gray-600">Session times</dt>
+            <dd class="mt-1">
+              <ul class="space-y-1">
+                {
+                  OPENING_HOURS.map((row) => (
+                    <li>
+                      <span class="font-semibold text-ink">{row.day}:</span> {row.times}
+                    </li>
+                  ))
+                }
+              </ul>
+            </dd>
+          </div>
+        </dl>
         <iframe
           src={MAP_EMBED}
           title="Map of Knight Fitness Morayfield"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
-          class="block h-[300px] w-full rounded-2xl border border-gray-200"></iframe>
+          class="mt-8 block h-[260px] w-full rounded-lg border border-gray-200"></iframe>
+        <a
+          href={DIRECTIONS}
+          target="_blank"
+          rel="noopener"
+          class="mt-4 inline-block font-semibold text-brand underline underline-offset-4"
+        >
+          Get directions
+        </a>
       </div>
-    </div>
-  </section>
-
-  <!-- ============================== COMMUNITY ============================== -->
-  <section class="kf-dark relative isolate overflow-hidden bg-ink text-white">
-    <img
-      src="/assets/img/community-group.jpg"
-      alt="Around sixty Knight Fitness Morayfield members together in front of the studio sign"
-      width="1800"
-      height="1174"
-      loading="lazy"
-      decoding="async"
-      class="absolute inset-0 -z-20 h-full w-full object-cover"
-    />
-    <div class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(3_7_18/0.55)_0%,rgb(3_7_18/0.92)_70%)]" aria-hidden="true"></div>
-    <div class="mx-auto max-w-7xl px-5 pt-48 pb-14 md:px-6 md:pt-72 md:pb-20">
-      <div class="max-w-2xl">
-        <p class="kf-eyebrow-dark">
-          <span class="h-2 w-2 rounded-full bg-brand-soft" aria-hidden="true"></span> The Knight Fitness family
-        </p>
-        <h2 class="kf-h2 mt-4 text-white">This is the room you're walking into</h2>
-        <p class="mt-4 text-lg leading-relaxed text-gray-100">
-          Every age, every starting point, every fitness level — training together in Morayfield. Nobody here was fit when
-          they walked in the first time.
-        </p>
-        <a href="/get-started" class="kf-btn kf-btn-primary mt-6">Come and meet them →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== FAQ ============================== -->
-  <section class="bg-band py-16 md:py-24">
-    <div class="mx-auto max-w-3xl px-5 md:px-6">
-      <p class="kf-eyebrow">Still wondering</p>
-      <h2 class="kf-h2 mt-4 text-ink">The questions everyone asks first</h2>
-      <div class="mt-8">
-        <Faq items={HOME_FAQS} />
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================== FINAL CTA ============================== -->
-  <section class="kf-dark bg-ink py-16 text-center text-white md:py-24">
-    <div class="mx-auto max-w-3xl px-5 md:px-6">
-      <p class="kf-eyebrow-dark">Ready to start?</p>
-      <h2 class="kf-h2 mt-4 text-white">Three sessions on us. Then decide.</h2>
-      <p class="mt-4 text-lg text-gray-200">Come in, meet the coaches, try the room. No lock-in, no pressure, no judgement.</p>
-      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href="/get-started" class="kf-btn kf-btn-primary px-8">Claim your 3-day pass</a>
-        <a href={PHONE_HREF_INTL} class="kf-btn kf-btn-ghost-dark px-8">Or call {PHONE_DISPLAY}</a>
-      </div>
-      <p class="mt-4 text-sm text-gray-300">{REASSURE}</p>
     </div>
   </section>
 </Layout>
-
-<script>
-  // The hero video card only plays on wide screens, and only once the page has
-  // loaded, so it never competes with the headline or hero photo for bandwidth.
-  const hero = document.querySelector<HTMLVideoElement>('video[data-hero]');
-  const start = () => {
-    if (!hero || !window.matchMedia('(min-width: 1024px)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!hero.src && hero.dataset.src) hero.src = hero.dataset.src;
-    const p = hero.play();
-    if (p && p.catch) p.catch(() => {});
-  };
-  if (document.readyState === 'complete') setTimeout(start, 600);
-  else window.addEventListener('load', () => setTimeout(start, 600));
-</script>

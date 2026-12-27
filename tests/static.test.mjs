@@ -239,16 +239,33 @@ test('all 8 member stories keep their own H.264 video, poster and name', async (
   });
 });
 
-test('the hero uses one photo, its video card and the studio phone number', async () => {
+test('the hero is one plain headline, one button to #book and one unobstructed member photo', async () => {
   const src = await html('/');
-  const hero = src.slice(src.indexOf('<main'), src.indexOf('id="book"'));
+  const start = src.indexOf('data-kf-hero');
+  assert.ok(start > 0, 'the homepage hero is missing');
+  const hero = src.slice(start, src.indexOf('</section>', start));
   assert.equal((hero.match(/<img\b/g) || []).length, 1, 'the hero should render exactly one photo <img>');
   assert.match(hero, /hero-group-1600\.avif/);
   assert.match(hero, /hero-group-phone-828\.avif/);
   assert.match(hero, /hero-group-1100\.webp/);
-  assert.match(hero, /data-src="\/assets\/video\/hero-540\.mp4"/);
-  assert.match(hero, /poster="\/assets\/img\/hero-video-poster\.webp"/);
-  assert.match(hero, /href="tel:0482075085"[^>]*>Call the studio</);
+  assert.ok(!/<video\b/.test(hero), 'the hero should not have a video card');
+  assert.ok(!/gradient|bg-black\/|backdrop-blur/.test(hero), 'the hero photo should not sit under a dark veil');
+  assert.ok(!/absolute/.test(hero), 'nothing should be layered over the hero photo');
+  assert.equal((hero.match(/class="[^"]*kf-btn\b/g) || []).length, 1, 'the hero should have one button');
+  const cta = findTag(hero, /<a\b[^>]*kf-btn[^>]*>/);
+  assert.equal(attr(cta, 'href'), '#book', 'the hero button should go to the enquiry form');
+  assert.match(attr(cta, 'class'), /kf-btn-primary/);
+  assert.match(hero, /kf-btn-primary[^>]*>Claim a 3-day pass</);
+  assert.match(hero, /href="\/schedule"[^>]*>\s*See the timetable\s*</);
+  const h1 = decode(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(hero)[1].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+  assert.equal(h1, 'Coach-led training in Morayfield.');
+});
+
+test('the homepage has no em dashes, including its title', async () => {
+  const src = await html('/');
+  const visible = src.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+  assert.ok(!visible.includes('\u2014') && !visible.includes('&mdash;'), 'the homepage still has an em dash');
+  assert.ok(!src.includes('\u2014'), 'the homepage source still has an em dash');
 });
 
 test('real facts from the previous site are preserved', async () => {
@@ -299,6 +316,17 @@ test('the timetable runs six sessions Mon – Thu, four on Friday and two on Sat
       .map((m) => m[1])
       .slice(0, slots.length + 1);
     assert.deepEqual(got.slice(0, slots.length), slots, `${day} slots`);
+  }
+
+  const homeTable = (await html('/')).split('data-kf-timetable')[1];
+  assert.ok(homeTable, 'the homepage timetable is missing');
+  for (const [day, slots] of Object.entries(want)) {
+    const at = homeTable.indexOf(`>${day}</h3>`);
+    assert.ok(at > 0, `the homepage timetable is missing ${day}`);
+    const row = homeTable.slice(at, homeTable.indexOf('</ul>', homeTable.indexOf(`aria-label="${day} session times"`)));
+    assert.match(row, new RegExp(`>${slots.length} sessions<`), `homepage ${day} should show ${slots.length} sessions`);
+    const got = [...row.matchAll(/<li[^>]*>\s*([^<]+?)\s*<\/li>/g)].map((m) => m[1]);
+    assert.deepEqual(got, slots, `homepage ${day} slots`);
   }
 
   for (const route of ['/', '/contact']) {
