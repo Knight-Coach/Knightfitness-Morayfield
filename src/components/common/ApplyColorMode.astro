@@ -1,0 +1,10 @@
+---
+import { UI } from 'astrowind:config';
+---
+
+<script is:inline define:vars={{ defaultTheme: UI.theme || 'light:only' }}>
+  // Knight Fitness Morayfield is light mode only (ui.theme: 'light:only' in src/config.yaml).
+  // Applied inline in <head> so the theme is set before first paint.
+  var theme = defaultTheme.endsWith(':only') ? defaultTheme.replace(':only', '') : 'light';
+  document.documentElement.classList[theme === 'dark' ? 'add' : 'remove']('dark');
+</script>

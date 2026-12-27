@@ -1,0 +1,126 @@
+---
+import {
+  FOOTER_LINKS,
+  OPENING_HOURS,
+  PHONE_DISPLAY,
+  PHONE_HREF_INTL,
+  EMAIL,
+  FACEBOOK,
+  INSTAGRAM,
+} from '~/data/site';
+
+export interface Props {
+  minimal?: boolean;
+}
+const { minimal = false } = Astro.props;
+---
+
+{
+  minimal ? (
+    <footer class="bg-ink text-gray-300">
+      <div class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm md:flex-row md:items-center md:justify-between">
+        <span>
+          Knight Fitness Morayfield, 125 Morayfield Road, Caboolture South QLD 4510. Plenty of free on-site car parking.
+        </span>
+        <div class="flex flex-wrap gap-x-5 gap-y-2">
+          <a href={PHONE_HREF_INTL} class="font-semibold text-white hover:underline">
+            {PHONE_DISPLAY}
+          </a>
+          <a href={`mailto:${EMAIL}`} class="font-semibold text-white hover:underline">
+            {EMAIL}
+          </a>
+          <a href="/" class="font-semibold text-white hover:underline">
+            Back to site
+          </a>
+        </div>
+      </div>
+    </footer>
+  ) : (
+    <footer class="bg-ink text-gray-300">
+      <div class="mx-auto grid max-w-7xl gap-10 px-5 pt-14 pb-10 md:grid-cols-2 md:px-6 lg:grid-cols-[1.3fr_0.7fr_1.2fr]">
+        <div>
+          <a href="/" class="inline-flex items-center gap-2.5" aria-label="Knight Fitness Morayfield home">
+            <img src="/assets/knight-logo-reversed.png" alt="Knight Fitness" width="171" height="44" class="h-11 w-auto" loading="lazy" />
+            <span class="h-6 w-px bg-white/30" aria-hidden="true" />
+            <span class="font-heading text-sm font-bold tracking-wide text-white uppercase">Morayfield</span>
+          </a>
+          <p class="mt-6 font-heading text-xl font-extrabold text-white">Book your 3 free sessions</p>
+          <p class="mt-2 max-w-sm">
+            Coach-led team training in Morayfield, built for men and women at every fitness level.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="/get-started" class="kf-btn kf-btn-primary">
+              Book now
+            </a>
+            <a href="/contact" class="kf-btn kf-btn-ghost-dark">
+              Message us
+            </a>
+          </div>
+        </div>
+        <div>
+          <h2 class="font-heading text-sm font-bold tracking-wider text-white uppercase">Pages</h2>
+          <ul class="mt-4 space-y-2.5">
+            {FOOTER_LINKS.map((item) => (
+              <li>
+                <a href={item.href} class="hover:text-white hover:underline">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="/get-started" class="hover:text-white hover:underline">
+                Claim your 3-day pass
+              </a>
+            </li>
+            <li>
+              <a href="/privacy" class="hover:text-white hover:underline">
+                Privacy policy
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="font-heading text-sm font-bold tracking-wider text-white uppercase">Find us</h2>
+          <address class="mt-4 space-y-1 not-italic">
+            <span class="block">Knight Fitness Morayfield, 125 Morayfield Road, Caboolture South QLD 4510</span>
+            <span class="block">Plenty of free on-site car parking at the door.</span>
+          </address>
+          <h3 class="mt-5 font-semibold text-white">Session times</h3>
+          <ul class="mt-2 space-y-1 text-sm">
+            {OPENING_HOURS.map((row) => (
+              <li>
+                <span class="font-semibold text-white">{row.day}:</span> {row.times}
+              </li>
+            ))}
+          </ul>
+          <p class="mt-2 text-sm">Each session runs for 45 minutes. No Sunday sessions.</p>
+          <a href="/schedule" class="mt-2 inline-block text-sm font-semibold text-brand-soft hover:underline">
+            Full timetable
+          </a>
+          <div class="mt-5 flex flex-col gap-1.5">
+            <a href={PHONE_HREF_INTL} class="font-semibold text-white hover:underline">
+              {PHONE_DISPLAY}
+            </a>
+            <a href={`mailto:${EMAIL}`} class="font-semibold text-white hover:underline">
+              {EMAIL}
+            </a>
+          </div>
+          <div class="mt-4 flex gap-4 text-sm">
+            <a href={FACEBOOK} target="_blank" rel="noopener" class="font-semibold text-white hover:underline">
+              Facebook
+            </a>
+            <a href={INSTAGRAM} target="_blank" rel="noopener" class="font-semibold text-white hover:underline">
+              Instagram
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10">
+        <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-sm sm:flex-row sm:justify-between md:px-6">
+          <span>© 2026 Knight Fitness Morayfield</span>
+          <span>Coach-led training for men &amp; women</span>
+        </div>
+      </div>
+    </footer>
+  )
+}

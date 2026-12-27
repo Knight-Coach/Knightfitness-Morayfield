@@ -1,0 +1,42 @@
+---
+import Layout from '~/layouts/Layout.astro';
+import Header from '~/components/widgets/Header.astro';
+import Footer from '~/components/widgets/Footer.astro';
+import { PHONE_HREF_INTL } from '~/data/site';
+
+import type { MetaData } from '~/types';
+
+export interface Props {
+  metadata?: MetaData;
+  /** Confirmation pages: logo + phone header, short footer, no sticky phone CTA. */
+  minimal?: boolean;
+}
+
+const { metadata, minimal = false } = Astro.props;
+---
+
+<Layout metadata={metadata} bodyClass={minimal ? '' : 'pb-[76px] md:pb-0'}>
+  <slot name="head" slot="head" />
+  <a
+    href="#main"
+    class="sr-only z-50 rounded-full bg-white px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >Skip to content</a
+  >
+  <Header minimal={minimal} />
+  <main id="main" class="flex-1">
+    <slot />
+  </main>
+  <Footer minimal={minimal} />
+  {
+    !minimal && (
+      <div class="kf-mobile-cta fixed inset-x-0 bottom-0 z-30 grid grid-cols-[auto_1fr] gap-2.5 border-t border-gray-200 bg-white px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.25)] md:hidden">
+        <a href={PHONE_HREF_INTL} class="kf-btn kf-btn-outline px-6">
+          Call
+        </a>
+        <a href="/get-started" class="kf-btn kf-btn-primary">
+          Claim 3 free sessions
+        </a>
+      </div>
+    )
+  }
+</Layout>

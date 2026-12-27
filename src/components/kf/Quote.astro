@@ -1,0 +1,14 @@
+---
+export interface Props {
+  text: string;
+  cite: string;
+  dark?: boolean;
+}
+const { text, cite, dark = false } = Astro.props;
+---
+
+<figure class:list={['rounded-3xl p-8 md:p-10', dark ? 'kf-dark bg-ink text-white' : 'bg-white text-ink ring-1 ring-gray-200']}>
+  <div class="kf-stars text-lg" aria-label="5 out of 5 stars" role="img">★★★★★</div>
+  <blockquote class="mt-4 font-heading text-xl leading-snug font-bold md:text-2xl">{text}</blockquote>
+  <figcaption class:list={['mt-5 text-sm font-semibold', dark ? 'text-gray-300' : 'text-gray-600']}>{cite}</figcaption>
+</figure>

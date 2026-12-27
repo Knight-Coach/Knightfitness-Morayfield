@@ -1,124 +1,32 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "",
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "trailingSlash": false,
+  "cleanUrls": true,
   "redirects": [
-    {
-      "source": "/home",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/price",
-      "destination": "/get-started",
-      "permanent": true
-    },
-    {
-      "source": "/prices",
-      "destination": "/get-started",
-      "permanent": true
-    },
-    {
-      "source": "/team-training",
-      "destination": "/about",
-      "permanent": true
-    },
-    {
-      "source": "/contact-us",
-      "destination": "/contact",
-      "permanent": true
-    },
-    {
-      "source": "/contact-us2-903709",
-      "destination": "/contact",
-      "permanent": true
-    },
-    {
-      "source": "/get-started2-703458",
-      "destination": "/get-started",
-      "permanent": true
-    },
-    {
-      "source": "/get-started2",
-      "destination": "/get-started",
-      "permanent": true
-    },
-    {
-      "source": "/42-hard",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/42-hard.html",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/6-week-challenge",
-      "destination": "/",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/thank-you",
-      "destination": "/thank-you.html"
-    },
-    {
-      "source": "/message-received",
-      "destination": "/message-received.html"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/price", "destination": "/get-started", "permanent": true },
+    { "source": "/prices", "destination": "/get-started", "permanent": true },
+    { "source": "/team-training", "destination": "/about", "permanent": true },
+    { "source": "/contact-us", "destination": "/contact", "permanent": true },
+    { "source": "/contact-us2-903709", "destination": "/contact", "permanent": true },
+    { "source": "/get-started2-703458", "destination": "/get-started", "permanent": true },
+    { "source": "/get-started2", "destination": "/get-started", "permanent": true },
+    { "source": "/42-hard", "destination": "/", "permanent": true },
+    { "source": "/42-hard.html", "destination": "/", "permanent": true },
+    { "source": "/6-week-challenge", "destination": "/", "permanent": true },
+    { "source": "/6-week-challenge/", "destination": "/", "permanent": true }
   ],
   "headers": [
     {
-      "source": "/support.js",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
       "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/index.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/thank-you.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/message-received.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
+      "source": "/_astro/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }

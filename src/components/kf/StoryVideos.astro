@@ -1,0 +1,157 @@
+---
+import { STORIES } from '~/data/site';
+---
+
+<ul class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4" data-kf-stories>
+  {
+    STORIES.map((s, i) => (
+      <li>
+        <button
+          type="button"
+          class="group block w-full overflow-hidden rounded-2xl border border-gray-200 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+          data-story-card
+          data-story-index={i}
+          data-story-video={s.video}
+          data-story-poster={s.poster}
+          data-story-name={s.name}
+          aria-haspopup="dialog"
+        >
+          <span class="sr-only">Play member story: </span>
+          <span class="relative block aspect-[4/5] overflow-hidden bg-ink">
+            <img
+              src={s.poster}
+              alt=""
+              width="480"
+              height="600"
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            />
+            <span class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" aria-hidden="true" />
+            <span
+              class="absolute top-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white shadow-lg"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 24 24" class="ml-0.5 h-5 w-5" fill="currentColor">
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+            </span>
+            <span class="absolute inset-x-0 bottom-0 p-3 font-heading text-[15px] leading-snug font-bold text-white sm:p-4 sm:text-base">
+              {s.quote}
+            </span>
+          </span>
+          <span class="block px-3 py-3 sm:px-4">
+            <span class="kf-stars block text-sm" aria-hidden="true">
+              ★★★★★
+            </span>
+            <span class="mt-0.5 block text-sm font-semibold text-ink">{s.name}</span>
+          </span>
+        </button>
+      </li>
+    ))
+  }
+</ul>
+
+<dialog
+  id="kf-story-modal"
+  class="kf-modal kf-dark m-auto w-[min(92vw,440px)] overflow-visible bg-transparent p-0 text-white"
+  aria-labelledby="kf-story-title"
+>
+  <div class="flex flex-col items-center gap-3">
+    <div class="flex w-full items-center justify-between gap-3">
+      <h2 id="kf-story-title" class="font-heading text-lg font-bold text-white">Member story</h2>
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center rounded-full bg-white px-5 font-heading text-sm font-bold text-ink hover:bg-gray-200"
+        data-story-close
+      >
+        Close
+      </button>
+    </div>
+    <video
+      id="kf-story-video"
+      class="block max-h-[72vh] w-full rounded-2xl bg-black object-contain"
+      controls
+      playsinline
+      preload="none"
+      width="480"
+      height="854"></video>
+    <div class="flex w-full items-center justify-between gap-3">
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/40 hover:bg-white/10"
+        data-story-prev>← Previous</button
+      >
+      <span class="text-sm font-semibold text-gray-200" data-story-label aria-live="polite"></span>
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/40 hover:bg-white/10"
+        data-story-next>Next →</button
+      >
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const modal = document.getElementById('kf-story-modal') as HTMLDialogElement | null;
+  const video = document.getElementById('kf-story-video') as HTMLVideoElement | null;
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-story-card]'));
+
+  if (modal && video && cards.length) {
+    const title = modal.querySelector<HTMLElement>('#kf-story-title')!;
+    const label = modal.querySelector<HTMLElement>('[data-story-label]')!;
+    let current = -1;
+    let opener: HTMLElement | null = null;
+
+    const stop = () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.removeAttribute('poster');
+      video.preload = 'none';
+      video.load();
+    };
+
+    const show = (i: number) => {
+      const n = cards.length;
+      current = ((i % n) + n) % n;
+      const card = cards[current];
+      title.textContent = card.dataset.storyName || 'Member story';
+      label.textContent = `Story ${current + 1} of ${n}`;
+      video.pause();
+      video.preload = 'auto';
+      video.poster = card.dataset.storyPoster || '';
+      video.src = card.dataset.storyVideo || '';
+      video.load();
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+
+    cards.forEach((card, i) =>
+      card.addEventListener('click', () => {
+        opener = card;
+        modal.showModal();
+        show(i);
+      })
+    );
+
+    // dialog.close() fires `close` asynchronously, so stop the player first on every path.
+    const closeModal = () => {
+      stop();
+      modal.close();
+    };
+    modal.querySelector('[data-story-close]')?.addEventListener('click', closeModal);
+    modal.addEventListener('cancel', stop);
+    modal.querySelector('[data-story-prev]')?.addEventListener('click', () => show(current - 1));
+    modal.querySelector('[data-story-next]')?.addEventListener('click', () => show(current + 1));
+    // Backdrop click: the click lands on the <dialog> itself, outside its content box.
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+    // Escape fires `cancel` then `close`; every close path pauses and resets the player.
+    modal.addEventListener('close', () => {
+      stop();
+      current = -1;
+      opener?.focus();
+    });
+  }
+</script>

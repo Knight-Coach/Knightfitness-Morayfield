@@ -1,0 +1,72 @@
+---
+import { TRANSFORMS } from '~/data/site';
+---
+
+<ul class="grid grid-cols-2 gap-4 md:grid-cols-4">
+  {
+    TRANSFORMS.map((src, i) => (
+      <li>
+        <button
+          type="button"
+          class="group relative block w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:shadow-lg"
+          data-tf-card
+          data-tf-index={i}
+          data-tf-src={src}
+          aria-haspopup="dialog"
+        >
+          <span class="sr-only">View real member result {i + 1} of {TRANSFORMS.length} full size: </span>
+          <img src={src} alt="Knight Fitness member transformation" width="700" height="697" loading="lazy" decoding="async" class="aspect-square w-full object-cover" />
+          <span class="absolute top-3 left-3 rounded-full bg-ink px-3 py-1 text-xs font-bold tracking-wide text-white uppercase">
+            Before &amp; after
+          </span>
+          <span class="absolute right-3 bottom-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink shadow" aria-hidden="true">
+            ⤢
+          </span>
+        </button>
+      </li>
+    ))
+  }
+</ul>
+
+<dialog id="kf-tf-modal" class="kf-modal m-auto w-[min(92vw,720px)] overflow-visible bg-transparent p-0" aria-labelledby="kf-tf-label">
+  <div class="flex flex-col items-center gap-3">
+    <img id="kf-tf-img" alt="Knight Fitness member transformation" class="block max-h-[75vh] w-auto max-w-full rounded-2xl bg-white" />
+    <div class="kf-dark flex w-full items-center justify-between gap-3">
+      <button type="button" class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/40 hover:bg-white/10" data-tf-prev aria-label="Previous result">←</button>
+      <h2 id="kf-tf-label" class="text-sm font-semibold text-gray-100"></h2>
+      <button type="button" class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/40 hover:bg-white/10" data-tf-next aria-label="Next result">→</button>
+    </div>
+    <button type="button" class="inline-flex min-h-11 items-center rounded-full bg-white px-6 font-heading text-sm font-bold text-ink hover:bg-gray-200" data-tf-close>Close</button>
+  </div>
+</dialog>
+
+<script>
+  const modal = document.getElementById('kf-tf-modal') as HTMLDialogElement | null;
+  const img = document.getElementById('kf-tf-img') as HTMLImageElement | null;
+  const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tf-card]'));
+  if (modal && img && cards.length) {
+    const label = document.getElementById('kf-tf-label')!;
+    let at = 0;
+    let opener: HTMLElement | null = null;
+    const show = (i: number) => {
+      const n = cards.length;
+      at = ((i % n) + n) % n;
+      img.src = cards[at].dataset.tfSrc || '';
+      label.textContent = `Real member result ${at + 1} of ${n}`;
+    };
+    cards.forEach((c, i) =>
+      c.addEventListener('click', () => {
+        opener = c;
+        show(i);
+        modal.showModal();
+      })
+    );
+    modal.querySelector('[data-tf-prev]')?.addEventListener('click', () => show(at - 1));
+    modal.querySelector('[data-tf-next]')?.addEventListener('click', () => show(at + 1));
+    modal.querySelector('[data-tf-close]')?.addEventListener('click', () => modal.close());
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.close();
+    });
+    modal.addEventListener('close', () => opener?.focus());
+  }
+</script>

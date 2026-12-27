@@ -1,0 +1,54 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Quote from '~/components/kf/Quote.astro';
+import { PAGES, FIRST_VISIT_STEPS } from '~/data/site';
+
+const metadata = { title: PAGES.first.title, description: PAGES.first.description };
+---
+
+<Layout metadata={metadata}>
+  <section class="kf-dark bg-ink py-16 text-white md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <div class="max-w-3xl">
+        <p class="kf-eyebrow-dark">Your first visit</p>
+        <h1 class="mt-4 text-4xl leading-[1.06] font-extrabold text-white md:text-6xl">Exactly what happens on day one</h1>
+        <p class="mt-5 text-lg leading-relaxed text-gray-200 md:text-xl">
+          Most members tell us the hardest part was walking in the first time. So here is the whole thing, start to
+          finish, with no surprises left in it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white py-16 md:py-24">
+    <div class="mx-auto max-w-4xl px-5 md:px-6">
+      <ol class="space-y-5">
+        {
+          FIRST_VISIT_STEPS.map((s) => (
+            <li class="kf-card flex gap-5 p-6 md:gap-7 md:p-8">
+              <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand font-heading text-lg font-extrabold text-white" aria-hidden="true">
+                {s.num}
+              </span>
+              <div>
+                <h2 class="text-2xl font-extrabold text-ink">{s.title}</h2>
+                <p class="mt-2 text-lg leading-relaxed text-gray-700">{s.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="bg-band py-16 md:py-20">
+    <div class="mx-auto max-w-4xl px-5 md:px-6">
+      <Quote
+        text="“Starting back at the gym after nearly 2 years, I was apprehensive, but there was no need to be. I felt welcomed and supported from day one.”"
+        cite="Natalie Bridge — Google review"
+      />
+      <div class="mt-8 text-center">
+        <a href="/get-started" class="kf-btn kf-btn-primary px-8">Book your first session</a>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,13 @@
+---
+export interface Props {
+  num?: string;
+  dark?: boolean;
+}
+const { num, dark = false } = Astro.props;
+---
+
+<div class={dark ? 'kf-eyebrow-dark' : 'kf-eyebrow'}>
+  {num && <span>{num}</span>}
+  {num && <span class:list={['h-0.5 w-7 rounded', dark ? 'bg-brand-soft' : 'bg-brand']} aria-hidden="true" />}
+  <span><slot /></span>
+</div>

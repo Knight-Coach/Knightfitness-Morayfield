@@ -1,0 +1,40 @@
+site:
+  name: Knight Fitness Morayfield
+  site: 'https://knightfitness-morayfield.com.au'
+  base: '/'
+  trailingSlash: false
+
+  googleSiteVerificationId: wPEI4AUmJK-R1IlC3kCtrHCOIJxc0Zu-cQ5fQK8vMT0
+
+# Default SEO metadata
+metadata:
+  title:
+    default: Knight Fitness Morayfield — Gym in Morayfield
+    template: '%s'
+  description: 'Coach-led gym in Morayfield for men and women, also serving Caboolture and Burpengary. Rated 5.0 on Google. Three free sessions, no lock-in.'
+  robots:
+    index: true
+    follow: true
+  openGraph:
+    site_name: Knight Fitness Morayfield
+    images:
+      - url: '/assets/og-image.jpg'
+        width: 1200
+        height: 630
+    type: website
+
+i18n:
+  language: en-AU
+  textDirection: ltr
+
+apps:
+  blog:
+    isEnabled: false
+
+analytics:
+  vendors:
+    googleAnalytics:
+      id: null # GA4 + Meta Pixel are loaded by /assets/kf-tracking.js on every page
+
+ui:
+  theme: 'light:only' # Values: "system" | "light" | "dark" | "light:only" | "dark:only"

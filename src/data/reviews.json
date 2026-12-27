@@ -1,0 +1,752 @@
+[
+ {
+  "name": "Alycia Noble",
+  "initials": "AN",
+  "reviewCount": 4,
+  "photoCount": 2,
+  "localGuide": false,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "Knight Fitness Morayfield is the best gym I've ever been too! I'm feeling stronger, fitter and healthier then I have in a long time. Great coaches, great people and great atmosphere it's a great place to work out. I didn't know what to expect when I started but I've found that everyone is friendly and supportive which I haven't experienced before. It feels like a second home and family which is really nice."
+ },
+ {
+  "name": "Pawel Piotrowicz",
+  "initials": "PP",
+  "reviewCount": 3,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 4,
+  "ago": "4 months ago",
+  "text": "Joined the gym a couple months before christmas last year. I had never been inside a gym before this and needed a kick in the ass to work on myself. There is a great culture and attitude with the classes and the coaches always work their way around giving healthy advice on all facets of the training. No judgment or discrimination and honestly everyone feels comfortable to work on themselves at their own pace to get the best results for themselves. Highly recommend to anyone looking to start or continue their fitness journey."
+ },
+ {
+  "name": "James Horan",
+  "initials": "JH",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 1,
+  "ago": "a month ago",
+  "text": "Over the past year I've lost 20 kg, and I couldn't be happier with what I've achieved. The two 6-week challenges really helped take things to the next level, and I've learned so much about nutrition, training, and building better habits.\n\nA huge thank you to Kerry, Mark, Hannah, and Zach for all their support, encouragement and knowledge throughout the journey. They've always been there to answer questions, keep me motivated, and help me stay on track.\n\nI'm really happy with the results from the challenge and would highly recommend Knight Fitness to anyone wanting to improve their health and fitness. Never looked and felt so good."
+ },
+ {
+  "name": "Elenoa Taukolo",
+  "initials": "ET",
+  "reviewCount": 8,
+  "photoCount": 3,
+  "localGuide": false,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "I was going to a couple of gyms in the area, but about a year ago I got invited by a friend to try this one. From my very first day, I loved it - the atmosphere and community were so positive, with good vibes all around. The trainers are awesome - huge shoutout to Kerry and Hannah!\n\nI highly recommend this gym if you're looking for a supportive, no-judgement environment with great energy."
+ },
+ {
+  "name": "Vinay Gosain",
+  "initials": "VG",
+  "reviewCount": 21,
+  "photoCount": 0,
+  "localGuide": true,
+  "months": 5,
+  "ago": "5 months ago",
+  "text": "I've been training at Knight Fitness Morayfield since 2024, and it has honestly been an amazing experience. The coach, Keri, is incredibly supportive and helpful. He motivates you constantly and makes sure everyone feels comfortable, no matter their fitness level.\n\nI had never really been consistent with gym training before. I even had to stop for about six months due to some health reasons, but when I came back, Keri's motivation made it easy to start again.\n\nWhat I love most about this place is the atmosphere. If you've never trained before and you come here, you'll honestly feel like you missed something important in your life and wish you had started earlier."
+ },
+ {
+  "name": "Teresa Sowter",
+  "initials": "TS",
+  "reviewCount": 46,
+  "photoCount": 70,
+  "localGuide": true,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "I am 55yrs young and was terrified returning to a gym. The coaches at Knight Fitness made me feel comfortable and supported throughout the whole experience. After my initial 6 weeks I signed up as part of the Knight Fitness Family."
+ },
+ {
+  "name": "Belinda Stewart",
+  "initials": "BS",
+  "reviewCount": 69,
+  "photoCount": 37,
+  "localGuide": true,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "I absolutely love this gym. The community is so welcoming that I was able to bring my mum to train with me today — and she smashed it. The coaches are always happy to modify exercises when needed, and they never make anyone feel like an outsider."
+ },
+ {
+  "name": "Natalie Bridge",
+  "initials": "NB",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 11,
+  "ago": "11 months ago",
+  "text": "Starting back at the gym after nearly 2 years, I was a bit apprehensive, but there was no need to be. From the moment I walked in, I felt welcomed and supported by both the coaches and the community.\n\nThe coaches here are genuinely friendly and approachable, which made a huge difference in my confidence. They take the time to get to know you, your goals, and any concerns you may have. No matter your fitness level, they make you feel like you're exactly where you're meant to be.\n\nI would highly recommend Knight Fitness to all levels of gym goers!"
+ },
+ {
+  "name": "Antonio Bonarrigo",
+  "initials": "AB",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "I first joined Knight Fitness Morayfield back in February 2025, partly because my brother Ayden was one of the coaches — but I've stayed because of the amazing culture, awesome coaches, and unbeatable community vibe!\n\nFrom the moment you walk in, it doesn't feel like a typical gym. It's friendly, welcoming, and there's zero ego. Whether you're a first-timer or a seasoned lifter, everyone is welcome.\n\nThe coaching is top-notch! They are passionate, knowledgeable, and know how to push you just the right amount. They also make sure every session is structured and safe. Since joining, I've smashed personal bests in my main lifts with their support and motivation."
+ },
+ {
+  "name": "Emily Miskell",
+  "initials": "EM",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "I joined Knight Fitness about 18 months ago, which shows how fantastic this gym is, because in the past I haven't managed to stay motivated to workout any longer than a few months. And it has been one of the best decisions I've ever made, both physically and mentally. The coaches and members are all so supportive and motivating in a way that gives you a sense of belonging, and gives you the confidence to show up and push yourself, without any stress or pressure.\n\nKnight Fitness is a wonderful community that I'm proud to be a part of. No matter what your fitness level is, every achievement big or small is celebrated and I leave each session happy, and already looking forward to the next."
+ },
+ {
+  "name": "Paul Walding",
+  "initials": "PW",
+  "reviewCount": 3,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "I became part of the Knight Fitness Morayfield family around 8-9 months ago, starting my journey from a pretty unfit place. Since then, with the incredible support and guidance from Keri and Ayden, I've been able to get back on track—physically and mentally. They've not only encouraged me through each step but also helped me make better choices when it comes to food and overall health.\n\nAnd then there's the amazing gym community—more like a second family. From day one, I felt so welcomed. Everyone supports each other, no matter where they're at on their fitness journey."
+ },
+ {
+  "name": "Anna Wilson",
+  "initials": "AW",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 11,
+  "ago": "11 months ago",
+  "text": "This gym is so much more than just a place to work out — it's a community.\n\nFrom the moment I walked in, I felt welcomed and supported. What really sets this gym apart is the sense of kinship they've cultivated among members.\n\nWhether you're just starting your fitness journey or a seasoned gym-goer you'll find a safe, inclusive space here full of friendly faces.\n\nI highly recommend Knight Fitness Morayfield to anyone looking for a gym that truly cares about your health, inside and out."
+ },
+ {
+  "name": "lance courtenay",
+  "initials": "LC",
+  "reviewCount": 7,
+  "photoCount": 3,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Knight Fitness is a great gym to be part of for many reasons.\n\nFrom your first consultation, on to your six week introduction period and then all the way through to reaching your fitness goals, the coaches are there for every one of us. You can ask any of them anything at anytime and they give you their undivided attention.\n\nThe things that have kept me coming back for the past six years are the choice of classes — S&C, Tough Enough and now upper and lower push — a great variety which for me is so important in keeping the interest strong. The quality of the coaches, they are all top notch. The equipment and the constant introduction of new gear that allows us all to have what we need even when the classes are 30 people strong or more.\n\nSometimes I wonder what gym I would join should there be no Knight Fitness. My findings are, there is no better option out there in my humble opinion."
+ },
+ {
+  "name": "Sharon Baker",
+  "initials": "SB",
+  "reviewCount": 4,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "When I started with Knight Fitness 6 months ago, I wasn't sure how long I would last, since I was trying it on my own. Keri was so supportive and encouraging, who knew you could have fun going to the gym? I have lost weight, become more fit and strong, and feel great. The atmosphere is great, and everybody makes you feel welcome."
+ },
+ {
+  "name": "Lauren Chapman",
+  "initials": "LC",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Knight Fitness Morayfield is an awesome place to train. The classes are top-notch and cater to all fitness levels, whether you're just starting out or looking to push yourself further. The trainers are super supportive, and the community vibe makes you actually look forward to your workouts. Highly recommend to anyone looking for a motivating and welcoming gym!"
+ },
+ {
+  "name": "Sharon Baker",
+  "initials": "SB",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 11,
+  "ago": "11 months ago",
+  "text": "I joined Knight Fitness 9 months ago and haven't looked back. When I started I was incredibly unfit and had no idea how to use any of the equipment. Keri and the team are so patient and help you start from wherever you are, work around any injuries, encourage and push you to succeed. This is a place that wants you to turn up, not one of those gyms that just want your fees. I am getting compliments about how fit I'm getting, and I'm so glad I am on this journey with my Knight Fitness family."
+ },
+ {
+  "name": "Kelly Klibbe",
+  "initials": "KK",
+  "reviewCount": 6,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Joined in May after having a gym membership elsewhere that I just wasn't using as I had no real clue of what I was doing. Knight at Morayfield has been just what I needed. The sessions are all well planned and explained and every session the trainers check in and make adjustments and modifications for individuals. This was especially appreciated when I was carrying an injury. I've always wanted to lift and increase my strength training and now I feel confident and safe trying new techniques and increasing my weights. I'm really loving the community and I'm enjoying my training for the first time in a long time. Thanks Kerri, Hannah and the Knight Family x"
+ },
+ {
+  "name": "Nic Steele",
+  "initials": "NS",
+  "reviewCount": 5,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "Absolutely amazing, 6 months and I definitely feel much different. Amazing support from coaches and other gym members. Would definitely recommend."
+ },
+ {
+  "name": "Nicole",
+  "initials": "N",
+  "reviewCount": 3,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Getting back into fitness after raising kids and not prioritizing myself for way too long was tough. I tried joining a few gyms in the Instagram and mirror selfie era, and honestly, it felt overwhelming. The pressure to look a certain way and the focus on appearance rather than progress made it hard to stay motivated.\n\nBut then I found Knight Fitness, and it has been a complete game-changer! From the moment I walked in, I knew this was different. The trainers are not only incredibly knowledgeable but also real people who are genuinely focused on helping you grow. There's no obsession with looking perfect—just authentic support and encouragement every step of the way.\n\nThey've helped me regain my confidence and truly enjoy my fitness journey again, without feeling judged."
+ },
+ {
+  "name": "Jai Spelman",
+  "initials": "JS",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Hands down best gym around!! Started with Knight about 6 months ago and I have never looked back. Amazing community, amazing results and most of all best coaches, their dedication is unmatched. Shout out to Ayden and Kerri. If you're looking to start your fitness journey don't look anywhere else!!!"
+ },
+ {
+  "name": "Carly Debono",
+  "initials": "CD",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "I've been training at Knight Fitness for a little over 2 years now, and I honestly couldn't be happier."
+ },
+ {
+  "name": "Annette Delaware",
+  "initials": "AD",
+  "reviewCount": 6,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Knight Fitness is all about fitness, fun and community. The coaches, Keri, Josh and Hannah, are awesome people who strengthen that sense of community with their positivity and encouragement. I love that you can work at your individual fitness level alongside others who are like minded and striving towards their own health goals. We are all supporting one another on the journey towards being a better version of ourselves.\n\nThis gym has helped me become fitter and stronger, but also more focused and has built my confidence, which are benefits that I didn't expect, but have made a big difference in my life."
+ },
+ {
+  "name": "Ferg/Jo Tearikiaua",
+  "initials": "FT",
+  "reviewCount": 7,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Knight Fitness Morayfield is awesome! If you are starting your fitness journey this is the place for you — from the everyday people to the fantastic staff you can't go wrong. Kerri is so friendly and approachable, he makes you feel like you can achieve anything. It's been nearly 2 years since I started and I've lost over 20kgs. I found my happy place 😊"
+ },
+ {
+  "name": "Jan Thaggard",
+  "initials": "JT",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I have avoided group classes for years and one day I decided to step out of my comfort zone and joined Knight Fitness. I instantly felt at ease and supported. These 5am classes are phenomenal! I am surrounded by such beautiful people and dedicated coaches who make my fitness journey so much fun. It has been such a game changer to my daily routine. If you are looking for a supportive environment and coaches who are committed to helping you achieve your fitness goals then this is definitely the place for you!"
+ },
+ {
+  "name": "Ben Kennedy",
+  "initials": "BK",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Knight Fitness has become my rock! The staff are AMAZING - if you listen and take on board their advice, you'll crush your goals. The community vibe is on point too - people are always cheering you on and I've made some fantastic friends along the way.\n\nWorking out at Knight Fitness has also been a huge boost for my mental health. The supportive atmosphere helps me manage stress, boosts my mood, and gives me a sense of accomplishment. It's not just about getting fit - it's about feeling empowered mentally too."
+ },
+ {
+  "name": "Darin Kingi",
+  "initials": "DK",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I really enjoyed the classes. The coaches were supportive and followed up after, to make sure I had the skills and support I needed to reach my goals long term. There is a great community of people at all levels of fitness and everyone made me feel comfortable. Highly recommended compared to your standard gyms. Thanks Knight Fitness for the great experience."
+ },
+ {
+  "name": "Abigail Dela Cruz",
+  "initials": "AD",
+  "reviewCount": 8,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Joined Knight Fitness Morayfield 2 years ago and never looked back! Not only did I gain strength and confidence but also friends I can call a family! Wonderful community and coaches that will push you to discover and be the best version of yourself. Thanks guys!"
+ },
+ {
+  "name": "Jessica Henriques",
+  "initials": "JH",
+  "reviewCount": 7,
+  "photoCount": 1,
+  "localGuide": false,
+  "months": 11,
+  "ago": "11 months ago",
+  "text": "Knight Fitness is more than a gym, it is a community. If you want a judgement free gym where everyone knows your name and are all supporting you to achieve your goals this is the place to go. You won't regret coming through the doors and signing up."
+ },
+ {
+  "name": "Meaghan Phillips",
+  "initials": "MP",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "From the moment I walked through the doors, this place has felt like a second home. The community is incredible — welcoming and supportive, no matter your starting point or goals. As someone who had never been to a gym before, I've achieved more than I ever thought possible, thanks to the encouragement of Coaches Keri and Ayden, along with the amazing members. Along the way, I've met some incredible people I wouldn't have known otherwise. I highly recommend the gym — if you're willing to put in the work, the results will come!"
+ },
+ {
+  "name": "Brentan Greggs",
+  "initials": "BG",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "Best gym ever been to, would 100% recommend to my friends because both the coaches and members make you feel so welcome and like you belong there 😁"
+ },
+ {
+  "name": "Elizabeth Kennington",
+  "initials": "EK",
+  "reviewCount": 4,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "Knight Fitness is truly the place to be. Over the past few years, the coaches and members have consistently pushed me to reach my fitness goals. The coaches are incredible — they know you by name and genuinely care about your progress. The atmosphere is friendly, supportive, and the perfect environment to work out. I can't recommend Knight Fitness highly enough. No matter where you are in your fitness journey, you'll find a community that backs you every step of the way."
+ },
+ {
+  "name": "Bryan Christopher De Leon",
+  "initials": "BC",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 36,
+  "ago": "3 years ago",
+  "text": "I'm thrilled to have discovered the newly opened Knight Fitness Morayfield! As someone who has struggled to find the right gym, my experience at Knight Fitness has been a breath of fresh air.\n\nFrom day one, I was greeted by a warm, friendly, and supportive community that made me feel right at home. The modern and clean facility is a testament to their dedication to providing members with the best possible workout environment. The trainer is incredibly knowledgeable and patient, taking the time to understand my unique goals and limitations while customizing a workout plan tailored just for me.\n\nThe variety of engaging programs, like the 6-week challenge, has helped me stay motivated, achieve my fitness goals, and most importantly, enjoy the process."
+ },
+ {
+  "name": "Emma Howarth",
+  "initials": "EH",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 11,
+  "ago": "11 months ago",
+  "text": "Knight Fitness Morayfield is a great place to train, amazing supportive coaches and awesome people to train with. Perfect for all fitness levels and plenty of classes to choose from. Definitely recommend."
+ },
+ {
+  "name": "Liann Tavita",
+  "initials": "LT",
+  "reviewCount": 6,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 11,
+  "ago": "11 months ago",
+  "text": "Knight Fitness is more than a gym!! It will transform how you feel about exercise & more importantly yourself. The secret is amazing coaches who are genuine & motivated to help you achieve your goals!!"
+ },
+ {
+  "name": "Malcolm Whiting",
+  "initials": "MW",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "Absolutely the best gym I have ever been to, the trainers are so helpful. After my accident they helped me work myself to the best I can be."
+ },
+ {
+  "name": "Christy Brittain",
+  "initials": "CB",
+  "reviewCount": 4,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I originally went to check out Knight Fitness at Morayfield for my daughter, next thing I was signing up for a 2 week trial to support my daughter (never expecting to stay longer than the 2 weeks). Not having been inside a gym for about 25 years, I was nervous."
+ },
+ {
+  "name": "Robert Woolsey",
+  "initials": "RW",
+  "reviewCount": 9,
+  "photoCount": 41,
+  "localGuide": true,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I came to Knight Fitness to do the 6 week challenge. Best thing I've done in a long time. The coaches and members are all supportive and respectful which is a good boost to my confidence when I'm training. I'm pumped for my workout every day and I'm fitter, stronger and most importantly my physical and mental health is flourishing. Thank you Keri, Josh and Hannah and thank you Knight Fitness."
+ },
+ {
+  "name": "Mary Tarry-Smith",
+  "initials": "MT",
+  "reviewCount": 6,
+  "photoCount": 1,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Knight Fitness Morayfield has definitely provided me with the armour to fight my battle of becoming the best version of me physically, mentally and spiritually.\n\nI am a fifty something year old female that was looking for a safe space to step out of my comfort zone and I have totally found that and more.\n\nKeri and the other trainers provide a fun, easygoing environment tailored to my personal capabilities but by no means easy workouts, which challenges me to continually push myself.\n\nWith plenty of available classes 7 days a week the morning classes I attend are filled with a friendly bunch of like minded members who are always encouraging and supportive of each other."
+ },
+ {
+  "name": "Sarah Ray",
+  "initials": "SR",
+  "reviewCount": 4,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I've struggled over the last few years trying to get back into my health and fitness journey. I have a fully equipped home gym that's sitting unused, I've tried other gyms and online coaching etc. I shudder to think of the wasted money I've spent.\n\nI'll be honest, it took me a little bit of time to bite the bullet and give Knight Fitness a crack but I'm so so happy I got brave and did something positive for myself.\n\nI'm still a fairly new member but I feel like I've found my home at Knight Fitness. I feel comfortable to get into my training again and trust that I'm professionally guided and looked after by Keri, Hannah and Josh."
+ },
+ {
+  "name": "Adam Black",
+  "initials": "AB",
+  "reviewCount": 8,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 11,
+  "ago": "11 months ago",
+  "text": "Awesome gym! Coaches and staff are very welcoming and take a genuine interest in your progress. Suitable for all ages and abilities, no mirrors or egos, just a great community vibe."
+ },
+ {
+  "name": "chloe cavanagh",
+  "initials": "CC",
+  "reviewCount": 8,
+  "photoCount": 5,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Knight Fitness is probably the best gym I've ever joined. Of course at first it was scary, I didn't know anyone and it was my first time doing a group fitness kind of thing. Kerri welcomed me with big open arms, very supportive of my dream to get a push up (I got there in the end 💪).\n\nThe 6:30pm class is an absolute favourite, I love everyone in the class, really turned into a big family more than just people you work out with everyday. I couldn't have chosen a better gym, coaches or members to sweat with Monday to Saturday!!"
+ },
+ {
+  "name": "Ben Marshall",
+  "initials": "BM",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "My wife and daughter joined and said I'd enjoy going to Knight Fitness Morayfield. They were correct, it's an inclusive centre with all types of people all trying to improve their fitness and reach their own goals. I've felt stronger since joining last year and enjoy rocking up, so much so we encouraged our youngest daughter to join, so now the whole family are in giving it a crack."
+ },
+ {
+  "name": "Kelly Dohnt",
+  "initials": "KD",
+  "reviewCount": 3,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Best thing I have ever done is join Knight Fitness Morayfield. I was never a gym person before this, in fact I joined a gym & went for about 4 weeks before giving up. The community at Knight Fitness is completely different, welcoming, friendly & we laugh a lot when Keri is coaching. I can't recommend them enough! Would give 10 stars if I could."
+ },
+ {
+  "name": "ashley nagel",
+  "initials": "AN",
+  "reviewCount": 3,
+  "photoCount": 1,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I highly endorse Knight Fitness Morayfield for their exceptional focus on creating a personalized experience for each individual. Unlike other fitness centers, they prioritize building a strong sense of community where members are more than just numbers. The camaraderie among fellow teammates is unparalleled and serves as a major driving force to stay motivated and committed. Their team of trainers possess extensive expertise, dedication, and warmth, making them the perfect guides to support you on your journey towards better fitness and health."
+ },
+ {
+  "name": "Naomi Collins",
+  "initials": "NC",
+  "reviewCount": 5,
+  "photoCount": 5,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Absolutely love this gym, I started out with the 6 week challenge. I have had back injuries in the past that have stopped me going to the gym, afraid I was going to re-injure myself again, but the coaches have helped me along the way, regularly checking in on me to make sure the exercises are okay and aren't causing pain, and if it does hurt or strain my back they change or modify it so I am still working the muscles. And when I have slacked off for whatever reason they check in to make sure I am okay and gently push me into coming back.\n\nIt's such a fun environment to be a part of. I'm glad to call Knight Fitness home."
+ },
+ {
+  "name": "Zoe Chapman",
+  "initials": "ZC",
+  "reviewCount": 4,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Knight Fitness Morayfield is a positive and motivating atmosphere that makes you actually want to show up and work out. The 5am crew has a strong sense of community and enthusiastic work ethic!"
+ },
+ {
+  "name": "jodi szafranski",
+  "initials": "JS",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Knight Fitness is where you go when you want to change your lifestyle with no pressure. You will meet genuine people and build amazing friendships. YOU will become the best version of YOU!!! 🫶"
+ },
+ {
+  "name": "Rhys Taylor",
+  "initials": "RT",
+  "reviewCount": 3,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "An excellent gym. I never thought I'd use a coached gym, I thought I preferred the solitude and independence of 24 hour gyms. But the community, advice and support from not just the coaches but the other members is great. Keri in particular is an excellent coach."
+ },
+ {
+  "name": "Chelsea Swinburne",
+  "initials": "CS",
+  "reviewCount": 17,
+  "photoCount": 8,
+  "localGuide": true,
+  "months": 36,
+  "ago": "3 years ago",
+  "text": "I highly recommend joining Knight Fitness Morayfield! Completed the 6 week challenge with my partner and we came out stronger and more confident. Couldn't have done it without Keri to motivate and encourage us along the way. He's super friendly and always has a fiery workout for us to do. It's a good community and is super easy to get along with everyone."
+ },
+ {
+  "name": "Angie Simmonds",
+  "initials": "AS",
+  "reviewCount": 9,
+  "photoCount": 1,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "If you are someone who wants to get fit, healthy, and improve your mental health but are intimidated by a traditional gym, Knight Fitness Morayfield is the place for you. A non-judgmental, inclusive, fun, welcoming environment for all to hit all your goals and push yourself further than you thought possible. 10/10 highly recommend!"
+ },
+ {
+  "name": "Javier Cabrera",
+  "initials": "JC",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I am 56 and have been trying to get fit, get healthier and lose weight for many years with limited success. Thanks to Keri and the supporting environment at Knight Fitness Morayfield, great training sessions, great location and welcoming community, my health and fitness has improved heaps in just 6 months. Sessions are challenging and fun. Thank you Keri and the Knight Fitness family."
+ },
+ {
+  "name": "Joseph Tud",
+  "initials": "JT",
+  "reviewCount": 6,
+  "photoCount": 2,
+  "localGuide": false,
+  "months": 36,
+  "ago": "3 years ago",
+  "text": "Awesome gym. Very clean. Coaches and staff genuinely care for you and don't treat you like a number. Classes are great. Detailed and tailor-fit for my needs. I highly recommend this gym for anyone, men and women, who want to get their fitness back."
+ },
+ {
+  "name": "James Grier",
+  "initials": "JG",
+  "reviewCount": 1,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Best body investment I have spent money on. I love the challenges. Training Monday to Friday night to get fitter and reach my personal goals.\n\nI have met some like minded mates here, we push each other along with our trainers who are professional and friendly and always ready to help and give advice for you to reach your personal growth and achieve your goals. Highly recommend Knight Fitness."
+ },
+ {
+  "name": "Teresa Datulayta",
+  "initials": "TD",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Oooo I love this gym! Great people, great coaches and even better workouts! No egos, great banter and a whole lot of encouragement and support."
+ },
+ {
+  "name": "Julia Wallace",
+  "initials": "JW",
+  "reviewCount": 8,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "I didn't realise how much I needed this place! The kick in the arse, the supportive community, the challenge to try things I had told myself I couldn't do. No pressure, just reassurance that it's okay to give it a go. 🌟"
+ },
+ {
+  "name": "Caroline Moss",
+  "initials": "CM",
+  "reviewCount": 53,
+  "photoCount": 25,
+  "localGuide": true,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "If you're looking to improve your fitness, or drop some kgs and you're too shy or self conscious, look no further!! Keri and his team at Morayfield really do make you feel welcome, at ease and there is no judgement!! I've never felt more comfortable and it's a family feel here!! Highly recommend!!!"
+ },
+ {
+  "name": "Maria Hauga",
+  "initials": "MH",
+  "reviewCount": 113,
+  "photoCount": 54,
+  "localGuide": true,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I had a go 4 years ago and now I'm back. Very effective workout and nutrition guidance for your health & wellness. Good spacious workout area with modern gym equipment and great coaches that keep you accountable, with excellent workout buddies. ✌️"
+ },
+ {
+  "name": "Alison",
+  "initials": "A",
+  "reviewCount": 30,
+  "photoCount": 3,
+  "localGuide": true,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Great little gym with a fantastic fitness community. Good mix of strength and conditioning each workout. All the coaches love to push you just that little bit further than you think you're able."
+ },
+ {
+  "name": "Melissa Ferguson",
+  "initials": "MF",
+  "reviewCount": 7,
+  "photoCount": 0,
+  "localGuide": true,
+  "months": 36,
+  "ago": "3 years ago",
+  "text": "From the first time I walked in you feel welcome and encouraged. The classes are motivating and coaches modify an exercise to your needs if needed (not just a number). The coaches and members are supportive and encouraging of everyone. The best decision I have made for myself."
+ },
+ {
+  "name": "Rod Flynn",
+  "initials": "RF",
+  "reviewCount": 4,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Awesome team & environment. I recently completed a 4-week challenge they had on offer, and after the 4 weeks ended up signing up for a membership. I have not been one for group classes in the past, but these guys made you feel welcome & part of the team from day 1. Looking forward to my fitness journey with Knight Fitness. Cheers guys 👌"
+ },
+ {
+  "name": "Darren Houston",
+  "initials": "DH",
+  "reviewCount": 4,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I can't recommend Knight Fitness enough, they have great coaches who motivate and encourage you. Now only after three months of going I'm starting to see the benefits of my time there. My clothes fit me again."
+ },
+ {
+  "name": "Jenelle Newbery",
+  "initials": "JN",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "I highly recommend Knight Fitness Morayfield or Brendale, as the coaches are amazing & very supportive. Everyone at the gym are very friendly also."
+ },
+ {
+  "name": "Adele Connal",
+  "initials": "AC",
+  "reviewCount": 7,
+  "photoCount": 10,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "The community is unreal. You walk in and instantly feel like you belong. The team are so inviting. It makes working out and going to the gym fun. Love love love the vibe and community."
+ },
+ {
+  "name": "Georgie Cogzell",
+  "initials": "GC",
+  "reviewCount": 3,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Great trainers, motivational, welcoming. Class sizes are not over crowded. Warm and welcoming team."
+ },
+ {
+  "name": "Julianne Byrne",
+  "initials": "JB",
+  "reviewCount": 3,
+  "photoCount": 1,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "I highly recommend this gym, I love it! This gym community is welcoming, supportive with zero judgement. Our coaches are professional, fun and always accessible! Love it!"
+ },
+ {
+  "name": "Mark Enever",
+  "initials": "ME",
+  "reviewCount": 3,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Fun and friendly vibe, with a great gym family community. Don't waste time waiting for 'the right time', get on board and you won't regret it."
+ },
+ {
+  "name": "Natalie Creighton",
+  "initials": "NC",
+  "reviewCount": 4,
+  "photoCount": 2,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "At Knight Fitness I feel I am surrounded by real people from all walks of life and the trainers are supportive of your goals no matter your fitness level."
+ },
+ {
+  "name": "Shenal Barrett",
+  "initials": "SB",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 3,
+  "ago": "3 months ago",
+  "text": "Great place to work out 🙂 very friendly environment."
+ },
+ {
+  "name": "Anthony Lavea",
+  "initials": "AL",
+  "reviewCount": 19,
+  "photoCount": 42,
+  "localGuide": true,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Awesome environment and all great equipment. Trainers are all friendly and welcoming. Very knowledgeable and extremely energetic team."
+ },
+ {
+  "name": "Kim Kennedy",
+  "initials": "KK",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Never thought I would enjoy going to the gym as much as I do. My fitness and confidence has improved with the support from coaches and other members."
+ },
+ {
+  "name": "Jo Raymond",
+  "initials": "JR",
+  "reviewCount": 3,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Great atmosphere, quality equipment, super friendly staff & plenty of space to workout without feeling crowded."
+ },
+ {
+  "name": "Toni Spence",
+  "initials": "TS",
+  "reviewCount": 2,
+  "photoCount": 6,
+  "localGuide": false,
+  "months": 36,
+  "ago": "3 years ago",
+  "text": "I have started to love to workout again. Thank you for being a great coach and helping me to start to love myself again."
+ },
+ {
+  "name": "Chris Fanner",
+  "initials": "CF",
+  "reviewCount": 4,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 24,
+  "ago": "2 years ago",
+  "text": "Fun friendly environment with awesome trainers that make you feel like a big family."
+ },
+ {
+  "name": "B Saccu",
+  "initials": "BS",
+  "reviewCount": 8,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "Awesome gym and incredible coaches!"
+ },
+ {
+  "name": "kionasina magele",
+  "initials": "KM",
+  "reviewCount": 2,
+  "photoCount": 0,
+  "localGuide": false,
+  "months": 12,
+  "ago": "a year ago",
+  "text": "The best of the best. Letzzz Go. Morayfield rocks 💯 😘"
+ }
+]

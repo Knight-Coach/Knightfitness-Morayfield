@@ -1,369 +1,286 @@
-// Checks that need no browser: file integrity, SEO plumbing, vendored dependencies.
+// Checks the built site in dist/ without a browser. Run `npm run build` first.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { access, readFile, readdir } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
-import {
-  ROOT, SITE, read, routesFromIndex, indexableUrls, knownPaths,
-  ENTRY_POINTS, CONFIRMATION_PAGES, STANDALONE_PAGES, FORM_ORIGIN
-} from './helpers.mjs';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { ROOT, DIST } from '../scripts/serve-dist.mjs';
 
-const exists = (rel) => access(resolve(ROOT, rel)).then(() => true, () => false);
+const SITE = 'https://knightfitness-morayfield.com.au';
 
-test('every asset referenced by an HTML entry point exists on disk', async () => {
-  for (const entry of ENTRY_POINTS) {
-    const html = await read(entry);
-    const refs = new Set(html.match(/assets\/[A-Za-z0-9_./@-]+/g));
-    assert.ok(refs.size > 0, `${entry} references no assets`);
-    const missing = [];
-    for (const ref of refs) if (!(await exists(ref))) missing.push(ref);
-    assert.deepEqual(missing, [], `missing assets referenced by ${entry}`);
+/** route -> built file */
+export const ROUTES = {
+  '/': 'index.html',
+  '/about': 'about/index.html',
+  '/your-first-visit': 'your-first-visit/index.html',
+  '/schedule': 'schedule/index.html',
+  '/reviews': 'reviews/index.html',
+  '/contact': 'contact/index.html',
+  '/get-started': 'get-started/index.html',
+  '/thank-you': 'thank-you/index.html',
+  '/message-received': 'message-received/index.html',
+  '/privacy': 'privacy/index.html',
+  '/404': '404.html',
+};
+
+const REQUIRED_REDIRECTS = {
+  '/6-week-challenge': '/',
+  '/6-week-challenge/': '/',
+  '/42-hard': '/',
+  '/42-hard.html': '/',
+  '/home': '/',
+  '/price': '/get-started',
+  '/prices': '/get-started',
+  '/team-training': '/about',
+  '/contact-us': '/contact',
+  '/contact-us2-903709': '/contact',
+  '/get-started2-703458': '/get-started',
+  '/get-started2': '/get-started',
+};
+
+const pages = new Map();
+async function html(route) {
+  if (!pages.has(route)) pages.set(route, await readFile(join(DIST, ROUTES[route]), 'utf8'));
+  return pages.get(route);
+}
+
+const attr = (tag, name) => {
+  const m = new RegExp(`\\s${name}="([^"]*)"`).exec(tag);
+  return m ? m[1] : null;
+};
+const findTag = (src, re) => (src.match(re) || [])[0] || '';
+const decode = (s) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+
+test('dist/ has every route, favicon.ico, robots.txt and sitemap-index.xml', () => {
+  assert.ok(existsSync(DIST), 'dist/ is missing — run `npm run build` first');
+  for (const [route, file] of Object.entries(ROUTES)) {
+    assert.ok(existsSync(join(DIST, file)), `${route} was not built (${file})`);
+  }
+  for (const file of ['favicon.ico', 'robots.txt', 'sitemap-index.xml']) {
+    assert.ok(existsSync(join(DIST, file)), `dist/${file} is missing`);
   }
 });
 
-test('every file under assets/ is referenced by an HTML entry point', async () => {
-  const html = (await Promise.all(ENTRY_POINTS.map(read))).join('\n');
-  const walk = async (dir) => {
-    const out = [];
-    for (const e of await readdir(join(ROOT, dir), { withFileTypes: true })) {
-      const rel = `${dir}/${e.name}`;
-      if (e.isDirectory()) out.push(...(await walk(rel)));
-      else out.push(rel);
-    }
-    return out;
+test('robots.txt and the sitemap point at the live domain and skip noindex pages', async () => {
+  const robots = await readFile(join(DIST, 'robots.txt'), 'utf8');
+  assert.match(robots, /Sitemap: https:\/\/knightfitness-morayfield\.com\.au\/sitemap-index\.xml/);
+  const index = await readFile(join(DIST, 'sitemap-index.xml'), 'utf8');
+  const child = /<loc>https:\/\/knightfitness-morayfield\.com\.au\/(sitemap-\d+\.xml)<\/loc>/.exec(index);
+  assert.ok(child, 'sitemap-index.xml does not list a child sitemap on the live domain');
+  const map = await readFile(join(DIST, child[1]), 'utf8');
+  for (const route of ['/about', '/your-first-visit', '/schedule', '/reviews', '/contact', '/get-started', '/privacy']) {
+    assert.ok(map.includes(`<loc>${SITE}${route}</loc>`), `sitemap is missing ${route}`);
+  }
+  for (const route of ['/thank-you', '/message-received', '/404']) {
+    assert.ok(!map.includes(`${SITE}${route}<`), `sitemap lists ${route}`);
+  }
+});
+
+test('every page has a unique title, a description, a canonical URL, Open Graph tags, favicons and tracking', async () => {
+  const titles = new Map();
+  const descriptions = new Map();
+  for (const route of Object.keys(ROUTES)) {
+    const src = await html(route);
+    const title = (/<title>([^<]*)<\/title>/.exec(src) || [])[1];
+    assert.ok(title && title.trim(), `${route} has no <title>`);
+    assert.ok(!titles.has(title), `${route} repeats the title of ${titles.get(title)}: ${title}`);
+    titles.set(title, route);
+
+    const descTag = findTag(src, /<meta[^>]*name="description"[^>]*>/);
+    const desc = attr(descTag, 'content');
+    assert.ok(desc && desc.trim().length > 30, `${route} has no meaningful meta description`);
+    assert.ok(!descriptions.has(desc), `${route} repeats the description of ${descriptions.get(desc)}`);
+    descriptions.set(desc, route);
+
+    const canonTag = findTag(src, /<link[^>]*rel="canonical"[^>]*>/);
+    const canon = attr(canonTag, 'href');
+    assert.ok(canon, `${route} has no canonical link`);
+    const want = route === '/' ? `${SITE}/` : `${SITE}${route}`;
+    assert.equal(canon, want, `${route} canonical`);
+
+    const og = (p) => attr(findTag(src, new RegExp(`<meta[^>]*property="${p}"[^>]*>`)), 'content');
+    assert.ok(og('og:title'), `${route} has no og:title`);
+    assert.ok(og('og:description'), `${route} has no og:description`);
+    assert.equal(og('og:image'), `${SITE}/assets/og-image.jpg`, `${route} og:image`);
+    assert.ok(og('og:url')?.startsWith(SITE), `${route} og:url`);
+
+    assert.match(src, /<link[^>]*href="\/favicon\.ico"/, `${route} does not link /favicon.ico`);
+    assert.match(src, /<link[^>]*href="\/assets\/favicon-180\.png"/, `${route} does not link the apple-touch-icon`);
+    assert.match(src, /<script[^>]*src="\/assets\/kf-tracking\.js(\?v=\d+)?"/, `${route} does not load /assets/kf-tracking.js`);
+    const head = src.slice(0, src.indexOf('</head>'));
+    assert.match(head, /\/assets\/kf-tracking\.js/, `${route} loads kf-tracking.js outside <head>`);
+    assert.match(src, /<html[^>]*lang="en-AU"/, `${route} lang`);
+    assert.ok(!/astro-view-transitions|ClientRouter|data-astro-transition|astro:transitions/.test(src), `${route} uses view transitions`);
+  }
+});
+
+test('confirmation pages are noindex and fire kfTrackLead exactly as the old site did', async () => {
+  const want = {
+    '/thank-you': "window.kfTrackLead({ site: 'morayfield', source: 'morayfield-3-day-pass' })",
+    '/message-received': "window.kfTrackLead({ site: 'morayfield', source: 'morayfield-message' })",
   };
-  const files = (await walk('assets')).filter((f) => !f.endsWith('/LICENSE'));
-  const unused = files.filter((f) => !html.includes(f));
-  assert.deepEqual(unused, []);
+  for (const [route, call] of Object.entries(want)) {
+    const src = await html(route);
+    assert.match(src, /<meta[^>]*content="noindex, nofollow"[^>]*name="robots"|<meta[^>]*name="robots"[^>]*content="noindex, nofollow"/, `${route} is indexable`);
+    assert.ok(src.includes(call), `${route} lost its kfTrackLead call`);
+    assert.ok(src.includes('if (window.kfTrackLead)'), `${route} calls kfTrackLead without guarding for it`);
+  }
 });
 
-test('sitemap.xml lists exactly the routes in index.html plus the landing pages', async () => {
-  const xml = await read('sitemap.xml');
-  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
-  assert.deepEqual(locs, (await indexableUrls()).sort());
+test('the tracking script ships unchanged with the GA4 and Meta Pixel IDs', async () => {
+  const shipped = await readFile(join(DIST, 'assets/kf-tracking.js'), 'utf8');
+  const source = await readFile(join(ROOT, 'public/assets/kf-tracking.js'), 'utf8');
+  assert.equal(shipped, source, 'dist/assets/kf-tracking.js differs from public/assets/kf-tracking.js');
+  assert.match(shipped, /GA4_ID = 'G-LPDJZ1128B'/);
+  assert.match(shipped, /META_PIXEL_ID = '408666429737807'/);
+  assert.match(shipped, /window\.kfTrackLead = function/);
 });
 
-test('robots.txt allows crawling and points at the sitemap', async () => {
-  const txt = await read('robots.txt');
-  assert.match(txt, /^Allow: \/$/m);
-  assert.match(txt, new RegExp(`^Sitemap: ${SITE.replace(/\./g, '\\.')}/sitemap\\.xml$`, 'm'));
+test('nothing links to or mentions the retired 42 Hard / 6 Week Challenge pages', async () => {
+  for (const route of Object.keys(ROUTES)) {
+    const src = await html(route);
+    assert.ok(!/\/42-hard|\/6-week-challenge/i.test(src), `${route} references a retired page`);
+    assert.ok(!/href="[^"]*(42-hard|6-week|six-week)[^"]*"/i.test(src), `${route} links to a retired page`);
+  }
+  assert.ok(!existsSync(join(DIST, '42-hard')) && !existsSync(join(DIST, '6-week-challenge')), 'a retired page was built');
 });
 
-test('vercel.json routes the standalone pages before the catch-all, and redirects only to real routes', async () => {
-  const cfg = JSON.parse(await read('vercel.json'));
-  const slugs = await knownPaths();
-  // Order matters: Vercel takes the first matching rewrite, so the catch-all
-  // that feeds the single-page app has to come last or it swallows the
-  // confirmation pages and every form submission lands on the home page.
-  assert.deepEqual(cfg.rewrites, [
-    ...STANDALONE_PAGES.map((p) => ({ source: p.path, destination: `/${p.file}` })),
-    { source: '/(.*)', destination: '/index.html' }
-  ]);
-  for (const page of STANDALONE_PAGES) {
+test('the enquiry form iframes keep their exact Knight Admin URLs and confirmation pages', async () => {
+  const base = 'https://knight-agent.vercel.app/form/enquiry?embed=1&site=morayfield&program=not-sure-yet&fix=program&src=';
+  const want = {
+    '/': [['morayfield-home-3-day-pass', '/thank-you']],
+    '/get-started': [['morayfield-get-started-3-day-pass', '/thank-you']],
+    '/contact': [['morayfield-contact', '/message-received']],
+    '/reviews': [['morayfield-reviews', '/message-received']],
+  };
+  for (const [route, forms] of Object.entries(want)) {
+    const src = await html(route);
+    const frames = [...src.matchAll(/<iframe[^>]*data-kf-form[^>]*>/g)].map((m) => m[0]);
+    assert.equal(frames.length, forms.length, `${route} should have ${forms.length} enquiry form(s)`);
+    forms.forEach(([srcParam, thanks], i) => {
+      assert.equal(decode(attr(frames[i], 'src')), base + srcParam, `${route} form URL`);
+      assert.equal(attr(frames[i], 'data-thanks'), thanks, `${route} form confirmation page`);
+    });
+  }
+});
+
+test('the Google Maps embed is on the homepage and the contact page', async () => {
+  for (const route of ['/', '/contact']) {
+    const src = await html(route);
     assert.ok(
-      cfg.headers.some((h) => h.source === `/${page.file}`),
-      `${page.file} needs a revalidate cache header like index.html`
+      decode(src).includes('https://www.google.com/maps?q=125+Morayfield+Road,+Caboolture+South+QLD+4510&output=embed'),
+      `${route} lost its map`
     );
   }
-  assert.equal(cfg.framework, null, 'framework must be the Other preset');
-  assert.equal(cfg.installCommand, '', 'installs must be skipped so the dev package.json never runs on Vercel');
+});
+
+test('vercel.json is set up for Astro static output with every permanent redirect and no SPA catch-all', async () => {
+  const cfg = JSON.parse(await readFile(join(ROOT, 'vercel.json'), 'utf8'));
+  assert.equal(cfg.framework, 'astro');
+  assert.equal(cfg.buildCommand, 'npm run build');
+  assert.equal(cfg.outputDirectory, 'dist');
+  assert.equal(cfg.trailingSlash, false);
+  assert.equal(cfg.cleanUrls, true);
+  const redirects = new Map((cfg.redirects || []).map((r) => [r.source, r]));
+  for (const [source, destination] of Object.entries(REQUIRED_REDIRECTS)) {
+    const r = redirects.get(source);
+    assert.ok(r, `missing redirect ${source}`);
+    assert.equal(r.destination, destination, `${source} destination`);
+    assert.equal(r.permanent, true, `${source} is not permanent`);
+  }
   for (const r of cfg.redirects) {
-    assert.ok(slugs.has(r.destination), `redirect ${r.source} points at unknown route ${r.destination}`);
-    assert.ok(!slugs.has(r.source), `redirect ${r.source} would shadow a live route`);
-    assert.equal(r.permanent, true, `${r.source} should be a permanent redirect`);
+    const dest = r.destination === '/' ? '/' : r.destination;
+    assert.ok(ROUTES[dest], `${r.source} redirects to ${dest}, which is not a built route`);
   }
-});
-
-test('the retired 6 Week Challenge and 42 Hard pages are gone and their old URLs redirect home', async () => {
-  const cfg = JSON.parse(await read('vercel.json'));
-  for (const source of ['/6-week-challenge', '/42-hard', '/42-hard.html']) {
+  for (const rw of cfg.rewrites || []) {
+    assert.ok(!/index\.html$/.test(rw.destination), `SPA catch-all rewrite still present: ${rw.source} -> ${rw.destination}`);
+    assert.notEqual(rw.source, '/(.*)', 'catch-all rewrite still present');
+  }
+  const header = (source) => (cfg.headers || []).find((h) => h.source === source);
+  for (const source of ['/assets/(.*)', '/_astro/(.*)']) {
+    const h = header(source);
+    assert.ok(h, `no Cache-Control header for ${source}`);
     assert.ok(
-      cfg.redirects.some((r) => r.source === source && r.destination === '/' && r.permanent === true),
-      `${source} needs a permanent redirect to /`
+      h.headers.some((x) => x.key === 'Cache-Control' && /max-age=31536000/.test(x.value) && /immutable/.test(x.value)),
+      `${source} is not cached immutably`
     );
   }
-  assert.equal(await exists('42-hard.html'), false, '42-hard.html should be deleted');
-  const routes = await routesFromIndex();
-  assert.ok(!routes.some((r) => r.slug === '6-week-challenge'), 'the 6 Week Challenge is still a route');
-  const site = (await Promise.all(['index.html', 'thank-you.html', 'message-received.html', 'sitemap.xml'].map(read))).join('\n');
-  assert.doesNotMatch(site, /\/6-week-challenge|\/42-hard|42 Hard|6 Week Challenge/);
 });
 
-test('index.html keeps the Search Console verification tag and absolute social image URLs', async () => {
-  const html = await read('index.html');
-  assert.match(html, /<meta name="google-site-verification" content="wPEI4AUmJK-R1IlC3kCtrHCOIJxc0Zu-cQ5fQK8vMT0" \/>/);
-  assert.match(html, new RegExp(`<meta property="og:image" content="${SITE}/assets/og-image.jpg" />`));
-  assert.match(html, new RegExp(`<meta name="twitter:image" content="${SITE}/assets/og-image.jpg" />`));
-  assert.match(html, new RegExp(`<link rel="canonical" href="${SITE}/" />`));
-  assert.match(html, /"@type": "HealthClub"/);
-});
-
-test('local copy does not publish a stale Google review count or the old postal suburb', async () => {
-  const pages = ['index.html', 'thank-you.html', 'message-received.html'];
-  for (const file of pages) {
-    const html = await read(file);
-    assert.doesNotMatch(html, /256 Google|256 five-star|256 locals|256 reasons|from 256|value: '256'|target = 256/);
-    assert.doesNotMatch(html, /Morayfield QLD 4506|\b4506\b/);
-    assert.doesNotMatch(html, /aggregateRating/);
+test('every /assets/img and /assets/video file referenced by a page exists in dist/', async () => {
+  const seen = new Set();
+  for (const route of Object.keys(ROUTES)) {
+    const src = await html(route);
+    for (const m of src.matchAll(/\/assets\/(?:img|video)\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp|avif|mp4)/g)) seen.add(m[0]);
   }
-  const html = await read('index.html');
-  const block = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-  assert.ok(block, 'site-wide structured data is missing');
-  const data = JSON.parse(block[1]);
-  assert.equal(data['@type'], 'HealthClub');
-  assert.equal(data.name, 'Knight Fitness Morayfield');
-  assert.equal(data.url, `${SITE}/`);
-  assert.equal(data.telephone, '+61482075085');
-  assert.equal(data.address.streetAddress, '125 Morayfield Road');
-  assert.equal(data.address.addressLocality, 'Caboolture South');
-  assert.equal(data.address.addressRegion, 'QLD');
-  assert.equal(data.address.postalCode, '4510');
-  assert.equal(data.address.addressCountry, 'AU');
-  assert.equal(data.geo['@type'], 'GeoCoordinates');
-  assert.equal(typeof data.geo.latitude, 'number');
-  assert.equal(typeof data.geo.longitude, 'number');
-  assert.ok(data.openingHoursSpecification.length >= 4, 'session hours should be in the structured data');
-  assert.equal(data.parentOrganization.name, 'Knight Fitness');
-  assert.equal(data.parentOrganization.url, 'https://knightfitness.com.au');
-  assert.equal(data.aggregateRating, undefined);
-  assert.equal(data.reviewCount, undefined);
-  assert.ok(data.sameAs.some((url) => url.includes('facebook.com')));
-  assert.ok(data.sameAs.some((url) => url.includes('instagram.com')));
-  assert.ok(data.sameAs.some((url) => url.includes('google.com/maps')));
-  const home = (await routesFromIndex()).find((r) => r.page === 'home');
-  assert.match(home.title, /Gym in Morayfield/);
-  assert.match(home.desc, /Morayfield/);
-  assert.match(home.desc, /Caboolture/);
-  assert.match(home.desc, /Burpengary/);
-  assert.doesNotMatch(home.desc, /256/);
-  assert.match(html, /Get directions/);
-  assert.match(html, /maps\?q=125\+Morayfield\+Road,\+Caboolture\+South\+QLD\+4510&output=embed/);
-  assert.doesNotMatch(html, /<video\b[^>]*\ssrc=/, 'a video src in the HTML is downloaded on every route');
-  assert.match(html, /lang="en-AU"/);
+  assert.ok(seen.size > 40, `only ${seen.size} media references found`);
+  const missing = [...seen].filter((p) => !existsSync(join(DIST, p)));
+  assert.deepEqual(missing, [], `missing media: ${missing.join(', ')}`);
 });
 
-test('index.html keeps the FILE_MODE fallback that makes local double-click preview work', async () => {
-  const html = await read('index.html');
-  assert.match(html, /const FILE_MODE = window\.location\.protocol === 'file:'/);
-});
-
-test('the app component defines each lifecycle method once', async () => {
-  // A class body with two methods of the same name keeps only the last, with no warning.
-  // Two componentDidUpdates is how the member stories stopped playing: the first, which
-  // hydrated the story player, was silently replaced by the second.
-  const html = await read('index.html');
-  for (const name of ['componentDidMount', 'componentDidUpdate', 'componentWillUnmount', 'hydrateStoryVideos']) {
-    const defs = html.match(new RegExp(`^\\s+${name}\\s*\\([^)]*\\)\\s*\\{`, 'gm')) || [];
-    assert.equal(defs.length, 1, `${name} is defined ${defs.length} times in index.html`);
-  }
-});
-
-test('each member story has its own poster, carried in data-poster rather than a fetched attribute', async () => {
-  const html = await read('index.html');
-  const block = html.match(/storyData\(\) \{\s*return \[([\s\S]*?)\]\.map/);
-  assert.ok(block, 'storyData() not found');
-  const posters = [...block[1].matchAll(/poster: '([^']+)'/g)].map((m) => m[1]);
-  const videos = [...block[1].matchAll(/video: STORY_VIDEOS\[(\d+)\]/g)].map((m) => Number(m[1]));
-  const hosted = [...html.matchAll(/'assets\/video\/(story-[a-z-]+\.mp4)'/g)].map((m) => m[1]);
-  assert.equal(posters.length, 8, 'expected 8 story posters');
-  assert.deepEqual(videos, [0, 1, 2, 3, 4, 5, 6, 7], 'storyData is not wired to STORY_VIDEOS in order');
-  assert.equal(new Set(posters).size, posters.length, `story posters repeat: ${posters.join(', ')}`);
-  assert.equal(new Set(hosted).size, 8, `story videos repeat or are missing: ${hosted.join(', ')}`);
-  for (const p of posters) assert.match(p, /^assets\/img\/story-[a-z-]+\.webp$/);
-  for (const v of hosted) assert.match(v, /^story-[a-z-]+\.mp4$/);
-  assert.match(html, /<video data-src="\{\{ s\.video \}\}" data-poster="\{\{ s\.poster \}\}"/);
-  assert.doesNotMatch(html, /<video\b[^>]*\sposter=/, 'a poster in the HTML is fetched on every route');
-});
-
-test('vendored React matches the SRI hashes support.js expects from unpkg', async () => {
-  const runtime = await read('support.js');
-  const html = await read('index.html');
-  const sri = (name) => runtime.match(new RegExp(`${name} = "(sha384-[^"]+)"`))[1];
-  const url = (name) => runtime.match(new RegExp(`${name} = "https://unpkg.com/([^"]+)"`))[1];
-  const pairs = [
-    ['REACT_URL', 'REACT_SRI', 'react'],
-    ['REACT_DOM_URL', 'REACT_DOM_SRI', 'react-dom']
+test('all 8 member stories keep their own H.264 video, poster and name', async () => {
+  const src = await html('/');
+  const cards = [...src.matchAll(/<button[^>]*data-story-card[^>]*>/g)].map((m) => m[0]);
+  assert.equal(cards.length, 8, 'expected 8 member story cards');
+  const want = [
+    ['story-winter-warrior', 'Consistency that finally clicked'],
+    ['story-bike-woman', 'More energy day to day'],
+    ['story-noticeboard', 'Harvey &amp; Linda'],
+    ['story-coach', 'Ruby'],
+    ['story-bikes', 'Steve Pretsel'],
+    ['story-hyped', 'Jo'],
+    ['story-floor', 'Vinay Gosain'],
+    ['story-kettlebells', 'Best decision I made'],
   ];
-  for (const [urlKey, sriKey, pkg] of pairs) {
-    const version = url(urlKey).match(new RegExp(`^${pkg}@([0-9.]+)/`))[1];
-    const rel = `assets/vendor/${pkg}-${version}.production.min.js`;
-    assert.match(html, new RegExp(`<script defer(?: fetchpriority="low")? src="\\./${rel.replace(/\./g, '\\.')}"></script>`), `${rel} must be loaded before support.js`);
-    const buf = await readFile(resolve(ROOT, rel));
-    const hash = 'sha384-' + createHash('sha384').update(buf).digest('base64');
-    assert.equal(hash, sri(sriKey), `${rel} is not the same build support.js pins`);
+  want.forEach(([file, name], i) => {
+    assert.equal(attr(cards[i], 'data-story-video'), `/assets/video/${file}.mp4`);
+    assert.equal(attr(cards[i], 'data-story-poster'), `/assets/img/${file}.webp`);
+    assert.equal(attr(cards[i], 'data-story-name'), name);
+  });
+});
+
+test('the hero uses one photo, its video card and the studio phone number', async () => {
+  const src = await html('/');
+  const hero = src.slice(src.indexOf('<main'), src.indexOf('id="book"'));
+  assert.equal((hero.match(/<img\b/g) || []).length, 1, 'the hero should render exactly one photo <img>');
+  assert.match(hero, /hero-group-1600\.avif/);
+  assert.match(hero, /hero-group-phone-828\.avif/);
+  assert.match(hero, /hero-group-1100\.webp/);
+  assert.match(hero, /data-src="\/assets\/video\/hero-540\.mp4"/);
+  assert.match(hero, /poster="\/assets\/img\/hero-video-poster\.webp"/);
+  assert.match(hero, /href="tel:0482075085"[^>]*>Call the studio</);
+});
+
+test('real facts from the previous site are preserved', async () => {
+  const all = (await Promise.all(Object.keys(ROUTES).map(html))).join('\n');
+  for (const fact of [
+    '125 Morayfield Road, Caboolture South QLD 4510',
+    '0482 075 085',
+    'info@knightfitness.com.au',
+    'Rated 5.0 on Google',
+    'Grant Piper',
+    'Kylie Thompson',
+    'Coach Keri',
+    'Strength &amp; Conditioning',
+    'Tough Enough',
+    '5:00am, 6:00am, 9:30am, 4:30pm, 5:20pm, 6:10pm',
+    'Each session runs for 45 minutes. No Sunday sessions.',
+    'next to Lumus Imaging',
+  ]) {
+    assert.ok(all.includes(fact), `lost fact: ${fact}`);
   }
-  const head = html.slice(0, html.indexOf('</head>'));
-  const order = ['src="./assets/vendor/react-1', 'src="./assets/vendor/react-dom-', 'src="./support.js"'].map((s) => head.indexOf(s));
-  assert.ok(order[0] < order[1] && order[1] < order[2], 'React, then ReactDOM, then support.js');
-});
-
-test('index.html does not import JSX modules that would pull Babel from unpkg at runtime', async () => {
-  const html = await read('index.html');
-  assert.doesNotMatch(html, /<x-import/);
-});
-
-// ---------------------------------------------------------------------------
-// The standalone pages. Each is served as its own file rather than as a route
-// of the single-page app, so each needs its own checks. They all arrive as
-// self-extracting exports that inline React, the runtime, the fonts and every
-// image, and every one of them has to be stripped back to the shared files.
-// ---------------------------------------------------------------------------
-
-for (const page of STANDALONE_PAGES) {
-  test(`${page.file} reuses the shared runtime instead of bundling its own`, async () => {
-    const html = await read(page.file);
-    const head = html.slice(0, html.indexOf('</head>'));
-    const order = [
-      'src="./assets/vendor/react-18.3.1.production.min.js"',
-      'src="./assets/vendor/react-dom-18.3.1.production.min.js"',
-      'src="./support.js"'
-    ].map((s) => head.indexOf(s));
-    assert.ok(order.every((i) => i !== -1), 'React, ReactDOM and support.js must all be loaded');
-    assert.ok(order[0] < order[1] && order[1] < order[2], 'React, then ReactDOM, then support.js');
-  });
-
-  test(`${page.file} carries no leftover bundler payload`, async () => {
-    const html = await read(page.file);
-    // All of it is already in this repo, so none of it should survive the import.
-    assert.doesNotMatch(html, /base64,/, 'an inlined data URI survived');
-    assert.doesNotMatch(html, /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/, 'a bundler resource id survived');
-    assert.doesNotMatch(html, /__bundler/, 'bundler scaffolding survived');
-    assert.doesNotMatch(html, /\/\/unpkg\.com\//, 'a CDN script URL survived');
-    assert.ok(html.length < 40000, `page should stay small, is ${html.length} bytes`);
-  });
-
-  test(`${page.file} loads the shared webfonts from Google rather than inlining them`, async () => {
-    const html = await read(page.file);
-    // The export ships eleven woff2 subsets inline, about 300KB. The rest of the
-    // site links the same two families from Google Fonts, so the pages share a
-    // cache entry instead of each carrying their own copy.
-    assert.doesNotMatch(html, /@font-face/, 'inlined webfonts survived the import');
-    assert.match(html, /fonts\.googleapis\.com\/css2\?family=Inter[^"]*Plus\+Jakarta\+Sans/);
-  });
-
-  test(`${page.file} never leaves a template hole in a src the parser fetches`, async () => {
-    const html = await read(page.file);
-    // The parser fetches a src as it reads the tag, before the runtime can
-    // substitute anything, so `src="{{ x }}"` is a wasted request on every page
-    // load. Deferring the fetch with loading="lazy" is what buys the runtime the
-    // time to fill the hole in; anything eager needs a real URL in the markup,
-    // or the data-src hydration index.html uses for <video>.
-    const eager = [...html.matchAll(/<[a-z]+[^>]*\ssrc="[^"]*\{\{[^>]*>/gi)]
-      .map((m) => m[0])
-      .filter((tag) => !/loading="lazy"/.test(tag))
-      .map((tag) => tag.slice(0, 90));
-    assert.deepEqual(eager, [], 'an eagerly fetched src still holds an unresolved template hole');
-  });
-
-  test(`every internal link on ${page.file} points at a path that exists`, async () => {
-    const html = await read(page.file);
-    const known = await knownPaths();
-    const prefix = SITE.replace(/[.]/g, '\\.');
-    const internal = [...html.matchAll(new RegExp(`href="${prefix}([^"]*)"`, 'g'))]
-      .map((m) => m[1] || '/')
-      .filter((p) => !p.startsWith('#'));
-    assert.ok(internal.length >= 1, `expected internal links, found ${internal.length}`);
-    assert.deepEqual(internal.filter((p) => !known.has(p)), [], 'links to paths the site does not have');
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Confirmation pages only. They exist to be landed on after a form submission,
-// never to be found in a search result.
-// ---------------------------------------------------------------------------
-
-for (const page of CONFIRMATION_PAGES) {
-  test(`${page.file} is excluded from search, and stays out of the sitemap`, async () => {
-    const html = await read(page.file);
-    assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-    const xml = await read('sitemap.xml');
-    const slug = page.path.slice(1);
-    assert.ok(!xml.includes(slug), `a noindex confirmation page must not be in the sitemap`);
-  });
-
-  test(`${page.file} keeps the header fix that stops the wordmark colliding`, async () => {
-    const html = await read(page.file);
-    // Both pages arrived with a logo anchor that had no flex-shrink, so the
-    // header row squeezed it and the wordmark slid under the phone number.
-    const anchor = html.match(/<a href="https:\/\/knightfitness-morayfield\.com\.au\/" style="([^"]*)"\s*>/);
-    assert.ok(anchor, 'logo anchor not found');
-    assert.match(anchor[1], /flex-shrink:\s*0/, 'logo anchor must not shrink');
-    assert.match(html, /@media \(max-width: 560px\) \{ \.ty-wordmark \{ display: none; \} \}/);
-  });
-
-  test(`every internal link on ${page.file} reaches the rest of the site`, async () => {
-    const html = await read(page.file);
-    const prefix = SITE.replace(/[.]/g, '\\.');
-    const internal = [...html.matchAll(new RegExp(`href="${prefix}([^"]*)"`, 'g'))];
-    assert.ok(internal.length >= 3, `a confirmation page is a dead end with ${internal.length} links out`);
-  });
-}
-
-test('every form is Knight Admin\'s enquiry form, for Morayfield, with a confirmation page to go to', async () => {
-  const confirmations = new Set(CONFIRMATION_PAGES.map((p) => p.path));
-  const sources = new Set();
-  for (const entry of ENTRY_POINTS) {
-    const html = await read(entry);
-    assert.doesNotMatch(html, /leadconnectorhq\.com\/widget\/form|msgsndr\.com|form_embed\.js/, `${entry} still embeds a HighLevel form`);
-    for (const tag of html.match(/<iframe[^>]*data-kf-form[^>]*>/g) ?? []) {
-      const src = tag.match(/src="([^"]+)"/)[1].replace(/&amp;/g, '&');
-      const url = new URL(src);
-      assert.equal(url.origin + url.pathname, `${FORM_ORIGIN}/form/enquiry`, `${entry}: ${src}`);
-      assert.equal(url.searchParams.get('embed'), '1');
-      assert.equal(url.searchParams.get('site'), 'morayfield');
-      const source = url.searchParams.get('src');
-      assert.match(source ?? '', /^morayfield-[a-z0-9-]+$/, `${entry}: a form without its page named (?src=)`);
-      sources.add(source);
-      const thanks = tag.match(/data-thanks="([^"]+)"/)?.[1];
-      assert.ok(confirmations.has(thanks), `${entry}: ${source} goes to ${thanks}, not a confirmation page`);
-    }
-  }
-  // Home, reviews, get started, contact: each says which page it was.
-  assert.deepEqual([...sources].sort(), [
-    'morayfield-contact',
-    'morayfield-get-started-3-day-pass', 'morayfield-home-3-day-pass', 'morayfield-reviews'
-  ]);
-});
-
-test('every page loads the shared GA4 and Meta snippet, cache-busted', async () => {
-  const js = await read('assets/kf-tracking.js');
-  const version = js.match(/var ASSET_VERSION = '(\d+)';/);
-  assert.ok(version, 'ASSET_VERSION missing from assets/kf-tracking.js');
-  assert.match(js, /var GA4_ID = 'G-LPDJZ1128B';/);
-  assert.match(js, /var META_PIXEL_ID = '408666429737807';/);
-  assert.match(js, /gtag\('event', 'generate_lead'/);
-  assert.match(js, /fbq\('track', 'PageView'\)/);
-  assert.match(js, /fbq\('track', 'Lead'/);
-  assert.match(js, /sessionStorage/);
-  const tag = new RegExp(`<script(?: defer)?(?: fetchpriority="low")? src="\\./assets/kf-tracking\\.js\\?v=${version[1]}"></script>`);
-  for (const entry of ENTRY_POINTS) {
-    const html = await read(entry);
-    assert.match(html, tag, `${entry} must load the shared tracking snippet`);
-    const head = html.slice(0, html.indexOf('</head>'));
-    assert.ok(tag.test(head) && head.search(tag) < head.indexOf('src="./support.js"'),
-      `${entry} must load tracking before support.js`);
+  const reviews = JSON.parse(await readFile(join(ROOT, 'src/data/reviews.json'), 'utf8'));
+  assert.equal(reviews.length, 75, 'expected all 75 Google reviews');
+  const reviewsPage = await html('/reviews');
+  assert.equal((reviewsPage.match(/data-review(?=[\s>])/g) || []).length, 75, '/reviews should list all 75 reviews');
+  const privacy = await html('/privacy');
+  for (const fact of ['Knight Fitness Pty Ltd', 'info@knightfitness.com.au', '125 Morayfield Road', '0482 075 085', 'Google Analytics', 'Meta Pixel']) {
+    assert.ok(privacy.includes(fact), `privacy policy is missing ${fact}`);
   }
 });
 
-test('confirmation pages report the enquiry through kfTrackLead', async () => {
-  const thanks = await read('thank-you.html');
-  const message = await read('message-received.html');
-  assert.match(thanks, /kfTrackLead\(\{ site: 'morayfield', source: 'morayfield-3-day-pass' \}\)/);
-  assert.match(message, /kfTrackLead\(\{ site: 'morayfield', source: 'morayfield-message' \}\)/);
-  for (const page of CONFIRMATION_PAGES) {
-    const html = await read(page.file);
-    assert.doesNotMatch(html, /fbq\('track',\s*'Contact'\)/);
-    assert.doesNotMatch(html, /lead_thank_you|contact_thank_you/);
-  }
-});
-
-test('no page has CSS declarations leaking out of a style attribute', async () => {
-  // A malformed edit can turn `style="a; b"` into `style="a" b;` which parses as
-  // stray attributes and silently drops the properties.
-  for (const entry of ENTRY_POINTS) {
-    const html = await read(entry);
-    const stray = [...html.matchAll(/<[a-z]+[^>]*"\s+[a-z-]+:\s*[^>]*>/gi)].map((m) => m[0].slice(0, 90));
-    assert.deepEqual(stray, [], `${entry} has CSS outside a style attribute`);
-  }
+test('the 404 page links back home and to get-started', async () => {
+  const src = await html('/404');
+  assert.match(src, /href="\/"/);
+  assert.match(src, /href="\/get-started"/);
 });

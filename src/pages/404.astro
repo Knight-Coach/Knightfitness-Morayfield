@@ -1,0 +1,46 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import { PAGES, PHONE_DISPLAY, PHONE_HREF_INTL, FOOTER_LINKS } from '~/data/site';
+
+const metadata = {
+  title: PAGES.notFound.title,
+  description: PAGES.notFound.description,
+  canonical: 'https://knightfitness-morayfield.com.au/404',
+  robots: { index: false, follow: true },
+};
+---
+
+<Layout metadata={metadata}>
+  <section class="kf-dark bg-ink py-20 text-white md:py-28">
+    <div class="mx-auto max-w-3xl px-5 text-center">
+      <p class="font-heading text-7xl font-extrabold text-brand-soft md:text-8xl"><span class="sr-only">Error </span>404</p>
+      <h1 class="mt-4 text-3xl font-extrabold text-white md:text-5xl">We couldn't find that page</h1>
+      <p class="mt-4 text-lg text-gray-200">
+        The link may be old or mistyped. Head back to the homepage, or claim three free coach-led sessions — no lock-in.
+      </p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/" class="kf-btn kf-btn-white px-7">Back to the homepage</a>
+        <a href="/get-started" class="kf-btn kf-btn-primary px-7">Claim your 3-day pass</a>
+      </div>
+      <p class="mt-6 text-gray-300">
+        Or call the studio on <a href={PHONE_HREF_INTL} class="font-semibold text-white underline">{PHONE_DISPLAY}</a>
+      </p>
+    </div>
+  </section>
+  <section class="bg-band py-12">
+    <nav aria-label="Popular pages" class="mx-auto max-w-3xl px-5">
+      <h2 class="text-center font-heading text-lg font-bold text-ink">Popular pages</h2>
+      <ul class="mt-4 flex flex-wrap justify-center gap-3">
+        {
+          FOOTER_LINKS.map((l) => (
+            <li>
+              <a href={l.href} class="kf-btn kf-btn-outline min-h-11 px-5 py-2">
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
+</Layout>

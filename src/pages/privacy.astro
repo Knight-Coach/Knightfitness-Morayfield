@@ -1,0 +1,70 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import { PAGES, EMAIL, PHONE_DISPLAY, PHONE_HREF_INTL } from '~/data/site';
+
+const metadata = { title: PAGES.privacy.title, description: PAGES.privacy.description };
+---
+
+<Layout metadata={metadata}>
+  <section class="kf-dark bg-ink py-14 text-white md:py-20">
+    <div class="mx-auto max-w-3xl px-5 md:px-6">
+      <p class="kf-eyebrow-dark">Privacy</p>
+      <h1 class="mt-4 text-4xl leading-[1.06] font-extrabold text-white md:text-5xl">Privacy policy</h1>
+      <p class="mt-4 text-lg text-gray-200">
+        How Knight Fitness Pty Ltd handles the details you share through the Knight Fitness Morayfield website.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-14 md:py-20">
+    <div class="prose prose-lg mx-auto max-w-3xl px-5 text-gray-800 md:px-6 prose-headings:font-heading prose-headings:text-ink prose-a:text-brand">
+      <h2>Who we are</h2>
+      <p>
+        This website is run by Knight Fitness Pty Ltd for Knight Fitness Morayfield, 125 Morayfield Road, Caboolture
+        South QLD 4510. In this policy, “we” and “us” mean Knight Fitness Pty Ltd.
+      </p>
+
+      <h2>What we collect, and why</h2>
+      <p>
+        <strong>Enquiry forms.</strong> When you claim a 3-day pass or send us a message, the details you choose to enter
+        into the enquiry form are sent to our coaching team so a coach can get back to you, answer your questions and
+        book your first session. The form is provided by Knight Admin, our enquiry system, and is embedded on this site.
+        We only use those details to respond to your enquiry and look after you as a prospective or current member.
+      </p>
+      <p>
+        <strong>Phone and email.</strong> If you call or email us, we use what you tell us to respond to you.
+      </p>
+
+      <h2>Analytics and advertising measurement</h2>
+      <p>Every page of this site loads two measurement tools:</p>
+      <ul>
+        <li>
+          <strong>Google Analytics 4</strong>, which tells us how many people visit, which pages they view and how they
+          found us.
+        </li>
+        <li>
+          <strong>Meta Pixel</strong> (Facebook and Instagram), which tells us whether our ads on those platforms led to
+          visits and enquiries.
+        </li>
+      </ul>
+      <p>
+        When an enquiry is confirmed sent, the confirmation page records a single “lead” event with both tools, so we can
+        tell which pages and ads bring in enquiries. These tools may use cookies or similar technologies and are operated
+        by Google and Meta under their own privacy policies. You can limit them with your browser’s privacy settings or an
+        ad or tracker blocker.
+      </p>
+
+      <h2>Maps and links to other sites</h2>
+      <p>
+        Our location map is an embedded Google Map, and some links take you to Google, Facebook and Instagram. Those
+        services handle any information they collect under their own privacy policies.
+      </p>
+
+      <h2>Access, corrections and questions</h2>
+      <p>
+        To ask what details we hold about you, to correct them, or to ask us to stop contacting you, email
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call <a href={PHONE_HREF_INTL}>{PHONE_DISPLAY}</a>.
+      </p>
+    </div>
+  </section>
+</Layout>

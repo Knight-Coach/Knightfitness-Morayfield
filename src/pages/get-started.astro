@@ -1,0 +1,79 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import EnquiryForm from '~/components/kf/EnquiryForm.astro';
+import { PAGES, START_POINTS, PHONE_DISPLAY, PHONE_HREF_INTL } from '~/data/site';
+
+const metadata = { title: PAGES.start.title, description: PAGES.start.description };
+const sizes = '(max-width: 1023px) calc(100vw - 40px), 552px';
+---
+
+<Layout metadata={metadata}>
+  <Fragment slot="head">
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      fetchpriority="high"
+      imagesrcset="/assets/img/keri-coaching-400.avif 400w, /assets/img/keri-coaching-600.avif 600w, /assets/img/keri-coaching-800.avif 800w, /assets/img/keri-coaching-1100.avif 1100w"
+      imagesizes={sizes}
+    />
+  </Fragment>
+
+  <section class="bg-band py-10 md:py-16">
+    <div class="mx-auto grid max-w-7xl gap-8 px-5 md:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
+      <div>
+        <p class="kf-eyebrow">Get started</p>
+        <h1 class="mt-3 text-4xl leading-[1.06] font-extrabold text-ink md:text-5xl">Claim your 3-day pass</h1>
+        <p class="mt-4 text-lg leading-relaxed text-gray-700">
+          Three coach-led sessions, no cost and no lock-in. Meet the coaches, try the room, and see if Knight Fitness is
+          the right fit for you.
+        </p>
+        <ul class="mt-6 space-y-3">
+          {
+            START_POINTS.map((s) => (
+              <li class="flex items-start gap-3 font-medium text-ink">
+                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs text-white" aria-hidden="true">
+                  ✓
+                </span>
+                {s}
+              </li>
+            ))
+          }
+        </ul>
+        <picture>
+          <source
+            type="image/avif"
+            sizes={sizes}
+            srcset="/assets/img/keri-coaching-400.avif 400w, /assets/img/keri-coaching-600.avif 600w, /assets/img/keri-coaching-800.avif 800w, /assets/img/keri-coaching-1100.avif 1100w"
+          />
+          <source
+            type="image/webp"
+            sizes={sizes}
+            srcset="/assets/img/keri-coaching-400.webp 400w, /assets/img/keri-coaching-600.webp 600w, /assets/img/keri-coaching-800.webp 800w, /assets/img/keri-coaching-1100.webp 1100w"
+          />
+          <img
+            src="/assets/img/keri-coaching-800.webp"
+            alt="Coach Keri spotting a member on the bench press"
+            width="1100"
+            height="825"
+            fetchpriority="high"
+            class="mt-8 aspect-[4/3] w-full rounded-3xl object-cover shadow-[0_24px_48px_-24px_rgb(0_0_0/0.35)]"
+          />
+        </picture>
+        <div class="kf-dark mt-6 rounded-2xl bg-ink p-6 text-white">
+          <h2 class="text-xl font-extrabold text-white">Would rather just talk to someone?</h2>
+          <p class="mt-2 text-gray-200">Call the studio and a coach will answer your questions — no sales pitch.</p>
+          <a href={PHONE_HREF_INTL} class="kf-btn kf-btn-primary mt-4">Call {PHONE_DISPLAY}</a>
+        </div>
+      </div>
+      <div class="kf-form-card self-start rounded-3xl border border-gray-200 bg-white p-5 shadow-[0_24px_48px_-26px_rgb(0_0_0/0.35)] md:p-7 lg:sticky lg:top-24">
+        <h2 class="text-2xl font-extrabold text-ink md:text-3xl">Book your first session</h2>
+        <p class="mt-2 text-gray-700">Fill this in and we'll be in touch within a few hours.</p>
+        <EnquiryForm form="getStarted" height={640} class="mt-4" />
+        <p class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm font-semibold text-gray-700">
+          <span>✔ Beginner friendly</span><span>✔ Coach-led every session</span><span>✔ No pressure</span>
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
