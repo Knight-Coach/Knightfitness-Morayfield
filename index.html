@@ -12,22 +12,30 @@
   var path = location.protocol === 'file:'
     ? ((location.hash || '#/').replace(/^#/, '').replace(/\/+$/, '') || '/')
     : ((location.pathname || '/').replace(/\/+$/, '') || '/');
+  /* The one hero photo. Desktop: an <img> behind the hero (written in <body>, or
+     by the app when the homepage is reached from another route). Phone: a
+     portrait crop as a CSS background; the 480 file on low-density small screens. */
+  var small = (window.innerWidth || 0) * (window.devicePixelRatio || 1) <= 540;
+  window.__kfHeroPhoneSmall = small;
+  window.__kfHeroPhoto = '<picture><source type="image/avif" sizes="100vw" srcset="assets/img/hero-group-1100.avif 1100w, assets/img/hero-group-1600.avif 1600w"><source type="image/webp" sizes="100vw" srcset="assets/img/hero-group-1100.webp 1100w, assets/img/hero-group-1600.webp 1600w"><img id="kf-lcp" src="assets/img/hero-group-1100.webp" alt="Coach-led training at Knight Fitness Morayfield" width="1600" height="1200" fetchpriority="high"></picture>';
   if (path !== '/') return;
   document.documentElement.classList.add('kf-home');
   if (!window.matchMedia('(max-width: 760px)').matches) {
-    document.write('<link rel="preload" as="image" type="image/avif" href="assets/img/hero-poster.avif" fetchpriority="high">');
+    document.write('<link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/hero-group-1100.avif 1100w, assets/img/hero-group-1600.avif 1600w" imagesizes="100vw" fetchpriority="high">');
     return;
   }
+  if (small) document.documentElement.classList.add('kf-poster-sm');
   document.write('<style>@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIbaomQNQcsA88c7O9yZ4KMCoOg4IA6-91aHEjcWuA_KUn9TR_VMquoRg.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>');
   document.write('<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/plusjakartasans/v12/LDIbaomQNQcsA88c7O9yZ4KMCoOg4IA6-91aHEjcWuA_KUn9TR_VMquoRg.woff2">');
   var started = false;
-  var show = function () { document.documentElement.classList.add('kf-poster'); };
+  window.__kfPosterPending = true;
+  var show = function () { window.__kfPosterPending = false; document.documentElement.classList.add('kf-poster'); };
   var load = function () {
     if (started) return;
     started = true;
     var img = new Image();
     img.decoding = 'async';
-    img.src = 'assets/img/hero-poster-828.avif';
+    img.src = small ? 'assets/img/hero-group-phone-480.avif' : 'assets/img/hero-group-phone-828.avif';
     if (img.decode) img.decode().then(show, show);
     else img.onload = img.onerror = show;
   };
@@ -75,60 +83,64 @@
 <script defer fetchpriority="low" src="./support.js"></script>
 <style>
   x-dc { display: none !important; }
-  /* Out of flow from the first paint, so the header stays at the top of the
-     page and this image can sit behind the hero instead of above the nav. */
+  /* The hero photo, desktop only. Out of flow from the first paint, so the
+     header stays at the top of the page and the photo sits behind the hero.
+     It is the only copy of the photo: nothing else paints it on desktop.
+     --kf-hero-h is set by the app to the hero's bottom edge, so a hero taller
+     than the window is still covered. */
   #kf-lcp {
     position: absolute;
-    z-index: 5;
+    z-index: 1;
     top: 0;
     left: 0;
     display: block;
     width: 100%;
-    height: 100vh;
-    /* The part behind the headline is the same picture on the page background.
-       This element stays the visible LCP image in the open band under the text. */
+    height: max(100vh, var(--kf-hero-h, 0px));
     max-height: none;
     object-fit: cover;
-    object-position: center center;
+    object-position: center 45%;
     pointer-events: none;
     background-color: #1c1416;
-    clip-path: inset(68% 0 12% 0);
   }
   picture:has(> #kf-lcp) { display: contents; }
-  html.kf-home {
-    background-color: #1c1416;
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center center;
-  }
-  html.kf-home body { background-color: transparent; }
+  /* kf-home: the document was loaded on the homepage. kf-photo: the homepage
+     was reached from another route, after load, so there is no LCP to protect. */
+  html.kf-home, html.kf-photo { background-color: #1c1416; }
+  html.kf-home body, html.kf-photo body { background-color: transparent; }
   .kf-early { display: none; }
   @media (max-width: 760px) {
+    #kf-lcp { display: none; }
     /* No image element on phones. This layer fades in after the headline, and a
        CSS background is not a largest-contentful-paint candidate. */
-    html.kf-home body { position: relative; z-index: 0; }
-    html.kf-home body::before {
+    html.kf-home body, html.kf-photo body { position: relative; z-index: 0; }
+    html.kf-home body::before, html.kf-photo body::before {
       content: "";
       position: absolute;
       z-index: -1;
       top: 0;
       left: 0;
       width: 100%;
-      height: 100vh;
+      height: max(100vh, var(--kf-hero-h, 0px));
       pointer-events: none;
-      background: center / cover no-repeat;
+      background: center 35% / cover no-repeat;
       opacity: 0;
       transition: opacity 200ms ease-out;
     }
-    html.kf-home.kf-poster body::before {
+    html.kf-home.kf-poster body::before, html.kf-photo.kf-poster body::before {
       opacity: 1;
       background-image: image-set(
-        url("assets/img/hero-poster-828.avif") type("image/avif"),
-        url("assets/img/hero-poster-828.webp") type("image/webp")
+        url("assets/img/hero-group-phone-828.avif") type("image/avif"),
+        url("assets/img/hero-group-phone-828.webp") type("image/webp")
+      );
+    }
+    html.kf-poster-sm.kf-poster body::before {
+      background-image: image-set(
+        url("assets/img/hero-group-phone-480.avif") type("image/avif"),
+        url("assets/img/hero-group-phone-480.webp") type("image/webp")
       );
     }
     @media (prefers-reduced-motion: reduce) {
-      html.kf-home body::before { transition: none; }
+      html.kf-home body::before, html.kf-photo body::before { transition: none; }
     }
     /* The in-app headline stays in the layout but does not paint, so this
        early copy is the one Chrome records. Each lead word is its own box so
@@ -193,16 +205,9 @@
     html.kf-start .kf-gs-hide { opacity: 0; }
   }
   .kf-hero { background-color: #1c1416; }
-  @media (min-width: 761px) {
-    #kf-lcp { z-index: 1; clip-path: none; object-position: center 28%; }
-    html.kf-home {
-      background-position: center 28%;
-      background-image: image-set(
-        url("assets/img/hero-poster.avif") type("image/avif"),
-        url("assets/img/hero-poster.webp") type("image/webp")
-      );
-    }
-  }
+  /* No photo layer at all (it failed, or JS is still deciding): keep the hero
+     dark so its white text never sits on the light page background. */
+  html:not(.kf-home):not(.kf-photo) .kf-hero { background-color: #0b0d12 !important; }
 </style>
 </head>
 <body>
@@ -215,7 +220,7 @@
     : ((location.pathname || '/').replace(/\/+$/, '') || '/');
   if (path !== '/') return;
   if (window.matchMedia('(max-width: 760px)').matches) return;
-  document.write('<picture><source media="(max-width: 760px)" type="image/avif" sizes="100vw" srcset="assets/img/hero-poster-480.avif 480w, assets/img/hero-poster-828.avif 828w"><source media="(max-width: 760px)" type="image/webp" sizes="100vw" srcset="assets/img/hero-poster-480.webp 480w, assets/img/hero-poster-828.webp 828w"><source type="image/avif" srcset="assets/img/hero-poster.avif"><img id="kf-lcp" src="assets/img/hero-poster-480.webp" alt="Coach-led training at Knight Fitness Morayfield" width="480" height="960" fetchpriority="high"></picture>');
+  document.write(window.__kfHeroPhoto);
 })();
 </script>
 <script>
@@ -351,10 +356,18 @@
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    background: linear-gradient(180deg, hsl(224 71% 4% / 0.86) 0%, hsl(224 71% 4% / 0.72) 34%, transparent 52%);
+    /* Phone: the copy fills the whole hero, so the scrim covers all of it and
+       is darkest under the headline and the buttons. */
+    background: linear-gradient(180deg, rgb(8 10 16 / 0.86) 0%, rgb(8 10 16 / 0.82) 38%, rgb(8 10 16 / 0.78) 60%, rgb(8 10 16 / 0.88) 82%, rgb(8 10 16 / 0.94) 100%);
   }
   @media (min-width: 761px) {
-    .kf-hero::before { background: linear-gradient(90deg, hsl(224 71% 4% / 0.86) 0%, hsl(224 71% 4% / 0.55) 42%, hsl(224 71% 4% / 0.15) 68%, transparent 80%); }
+    /* Desktop: dark under the copy on the left, the group showing on the right,
+       over a light base tint so the photo never reaches full brightness. */
+    .kf-hero::before {
+      background:
+        linear-gradient(90deg, rgb(8 10 16 / 0.88) 0%, rgb(8 10 16 / 0.86) 46%, rgb(8 10 16 / 0.55) 64%, rgb(8 10 16 / 0.35) 100%),
+        linear-gradient(rgb(8 10 16 / 0.18), rgb(8 10 16 / 0.18));
+    }
   }
   .kf-header { width: 100%; max-width: 100%; overflow: hidden; }
   .kf-header-bar { width: 100%; max-width: 1200px; box-sizing: border-box; }
@@ -460,7 +473,7 @@
           <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(38px, 5vw, 68px); line-height: 1.0; letter-spacing: -0.04em; margin-top: 24px; color: #fff;">
             A coach-led <span style="background: linear-gradient(120deg, hsl(356 80% 64%), hsl(32 95% 62%)); -webkit-background-clip: text; background-clip: text; color: transparent;">gym in Morayfield</span> for men &amp; women
           </h1>
-          <p class="kf-hero-lead" style="font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; color: hsl(217 10% 72%); margin-top: 22px; max-width: 31em;">
+          <p class="kf-hero-lead" style="font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; color: #f3f4f6; margin-top: 22px; max-width: 31em;">
             <span>Lose</span> <span>weight,</span> <span>build</span> <span>strength</span> <span>and</span> <span>feel</span> <span>confident</span> <span>again</span> <span>—</span> <span>with</span> <span>coach-led</span> <span>sessions,</span> <span>real</span> <span>accountability,</span> <span>and</span> <span>a</span> <span>room</span> <span>full</span> <span>of</span> <span>locals</span> <span>who</span> <span>notice</span> <span>when</span> <span>you're</span> <span>not</span> <span>there.</span>
           </p>
           <div class="kf-hero-checks" style="display: grid; gap: 11px; margin-top: 28px;">
@@ -471,23 +484,22 @@
               </div>
             </sc-for>
           </div>
-          <div class="kf-hero-note" style="font-size: 12.5px; font-weight: 600; color: hsl(210 20% 90%); text-transform: uppercase; letter-spacing: 0.12em; margin-top: 16px;">{{ reassure }}</div>
+          <div class="kf-hero-note" style="font-size: 12.5px; font-weight: 600; color: #f3f4f6; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 16px;">{{ reassure }}</div>
           <div class="kf-hero-actions" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px;">
             <a href="#book" style="font-size: 16px; font-weight: 700; color: #fff; background: linear-gradient(135deg, hsl(356 72% 40%), hsl(354 74% 38%)); padding: 18px 32px; border-radius: 13px; box-shadow: 0 14px 30px -8px hsl(356 72% 51% / 0.6); transition: opacity .15s;" style-hover="color: #fff; opacity: 0.93;">Claim your 3-day pass</a>
-            <a href="tel:+61482075085" style="font-size: 16px; font-weight: 600; color: #fff; background: hsl(0 0% 100% / 0.06); border: 1px solid hsl(0 0% 100% / 0.16); padding: 18px 28px; border-radius: 13px; transition: background .15s;" style-hover="background: hsl(0 0% 100% / 0.12); color: #fff;">Call the studio</a>
+            <a href="tel:+61482075085" style="font-size: 16px; font-weight: 600; color: #fff; background: rgb(8 10 16 / 0.6); border: 1.5px solid rgb(255 255 255 / 0.9); padding: 18px 28px; border-radius: 13px; transition: background .15s;" style-hover="background: rgb(8 10 16 / 0.8); color: #fff;">Call the studio</a>
           </div>
           <div class="kf-hero-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px; margin-top: 40px; padding-top: 30px; border-top: 1px solid hsl(0 0% 100% / 0.1);">
             <sc-for list="{{ heroStats }}" as="stat" hint-placeholder-count="3">
               <div>
                 <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 30px; letter-spacing: -0.035em; color: #fff; line-height: 1;">{{ stat.value }}</div>
-                <div style="font-size: 11px; font-weight: 600; color: hsl(217 10% 60%); text-transform: uppercase; letter-spacing: 0.12em; margin-top: 8px;">{{ stat.label }}</div>
+                <div style="font-size: 11px; font-weight: 600; color: rgb(255 255 255 / 0.9); text-transform: uppercase; letter-spacing: 0.12em; margin-top: 8px;">{{ stat.label }}</div>
               </div>
             </sc-for>
           </div>
         </div>
         <div class="kf-hero-media" style="position: relative; animation: kfUp 0.7s ease-out both;">
           <div style="position: relative; border-radius: 24px; overflow: hidden; border: 1px solid hsl(0 0% 100% / 0.12); box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8); background: hsl(215 28% 12%); aspect-ratio: 4 / 5;">
-            <img data-wide-src="assets/img/hero-poster.avif" alt="" width="1100" height="784" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;" />
             <video ref="{{ videoRef }}" data-hero="" preload="none" muted="{{ yes }}" loop="{{ yes }}" playsInline="{{ yes }}" disablePictureInPicture="{{ yes }}" tabIndex="-1" aria-hidden="true" style="position: relative; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; background: transparent;"></video>
           </div>
           <div style="position: absolute; bottom: -26px; left: -20px; background: #fff; border-radius: 18px; padding: 18px 22px; box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.5); display: flex; align-items: center; gap: 14px; max-width: 280px;">
@@ -736,7 +748,7 @@
             <sc-for list="{{ storyLoop }}" as="s" hint-placeholder-count="8">
               <a href="#" onClick="{{ s.open }}" style="display: block; width: 218px; flex-shrink: 0; border: 1px solid hsl(220 13% 91% / 0.7); border-radius: 18px; overflow: hidden; background: #fff; color: hsl(224 71% 4%); box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); transition: box-shadow .25s, border-color .25s;" style-hover="box-shadow: 0 20px 40px -22px rgb(0 0 0 / 0.3); border-color: hsl(356 72% 51% / 0.3); color: hsl(224 71% 4%);">
                 <div style="position: relative; aspect-ratio: 4 / 5; background: hsl(224 71% 4%);">
-                  <video data-src="{{ s.video }}" data-poster="assets/img/session-group.jpg" preload="none" muted="{{ yes }}" playsInline="{{ yes }}" tabIndex="-1" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;"></video>
+                  <video data-src="{{ s.video }}" data-poster="{{ s.poster }}" data-story="" preload="none" muted="{{ yes }}" playsInline="{{ yes }}" tabIndex="-1" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none;"></video>
 
                   <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / 0.05) 0%, rgb(0 0 0 / 0.22) 44%, rgb(0 0 0 / 0.86) 100%); pointer-events: none;"></div>
                   <div style="position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 9999px; background: hsl(0 0% 100% / 0.92); color: hsl(356 72% 40%); display: grid; place-items: center; font-size: 14px; padding-left: 3px; box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5); pointer-events: none;">▶</div>
@@ -1319,7 +1331,7 @@
           <p style="font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6; color: hsl(217 10% 72%); margin-top: 22px;">A short, structured block with a start line and a finish line. We measure you at the beginning, coach you through six weeks of training and nutrition, then measure again — so the result is a number you can see, not a feeling you have to guess at.</p>
           <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px;">
             <a href="#challenge-enquiry" style="font-size: 15.5px; font-weight: 700; color: #fff; background: linear-gradient(135deg, hsl(356 72% 40%), hsl(354 74% 38%)); padding: 17px 28px; border-radius: 12px; box-shadow: 0 14px 30px -12px hsl(356 72% 51% / 0.6);" style-hover="color: #fff; opacity: 0.93;">{{ intakeCta }}</a>
-            <a href="tel:+61482075085" style="font-size: 15.5px; font-weight: 600; color: #fff; background: hsl(0 0% 100% / 0.07); border: 1px solid hsl(0 0% 100% / 0.16); padding: 17px 26px; border-radius: 12px;" style-hover="color: #fff; background: hsl(0 0% 100% / 0.13);">Call the studio</a>
+            <a href="tel:+61482075085" style="font-size: 15.5px; font-weight: 600; color: #fff; background: hsl(0 0% 100% / 0.14); border: 1.5px solid hsl(0 0% 100% / 0.85); padding: 17px 26px; border-radius: 12px;" style-hover="color: #fff; background: hsl(0 0% 100% / 0.24);">Call the studio</a>
           </div>
           <!-- The named block currently taking registrations. /42-hard is a real
                file rather than a route, so this is an ordinary full page load and
@@ -1540,18 +1552,20 @@ const TRANSFORMS = [
 ];
 const GOOGLE_PROFILE = 'https://www.google.com/maps?q=125+Morayfield+Road,+Caboolture+South+QLD+4510';
 const HERO_VIDEO = 'assets/video/hero-540.mp4';
+// A frame of the hero video, so the card never repeats the hero background photo.
+const HERO_VIDEO_POSTER = 'assets/img/hero-video-poster.webp';
 
-const MEDIA_CDN = 'https://assets.cdn.filesafe.space/zLeKXa3ySYvZybX7yQF8/media/';
-
+// H.264 + AAC, faststart, kept in the repo so phones and Chromium can play them.
+// The HighLevel originals were HEVC and one was 93.7 MB.
 const STORY_VIDEOS = [
-  MEDIA_CDN + '68ca51529fe3cfcf0f5282b7.mp4',
-  MEDIA_CDN + '68ca512f9fe3cf1e3c527f46.mp4',
-  MEDIA_CDN + '69ae60e080d35931b07583a7.mp4',
-  MEDIA_CDN + '69ae60f26be28aeaf90990a4.mp4',
-  MEDIA_CDN + '69ae552d80d35900e0744df3.mp4',
-  MEDIA_CDN + '69ae63566be28a993d09cc4d.mp4',
-  MEDIA_CDN + '69ae55136be28a7cc608577d.mp4',
-  MEDIA_CDN + '668c694eba223d7dc0f8e834.mp4'
+  'assets/video/story-winter-warrior.mp4',
+  'assets/video/story-bike-woman.mp4',
+  'assets/video/story-noticeboard.mp4',
+  'assets/video/story-coach.mp4',
+  'assets/video/story-bikes.mp4',
+  'assets/video/story-hyped.mp4',
+  'assets/video/story-floor.mp4',
+  'assets/video/story-kettlebells.mp4'
 ];
 
 const AVATARS = ['hsl(356 72% 40%)', 'hsl(215 28% 32%)', 'hsl(356 45% 42%)', 'hsl(215 16% 47%)', 'hsl(354 60% 46%)', 'hsl(220 13% 38%)'];
@@ -1752,56 +1766,160 @@ class Component extends DCLogic {
     window.addEventListener('message', this.onFormMessage);
   }
 
-  componentDidUpdate(prev) { if (prev !== this.props || true) this.reveal(); this.hydrateStoryVideos(); }
+  // The only componentDidUpdate. (There used to be two, and the second silently replaced this one,
+  // so story videos were never hydrated after a click and the player sat at 0:00.)
+  componentDidUpdate() {
+    this.syncHeroPhoto();
+    if (this.state.page === 'home' && window.matchMedia('(max-width: 760px)').matches && document.querySelector('.kf-early h1') && document.documentElement.classList.contains('kf-home')) {
+      document.querySelectorAll('#dc-root .kf-hero h1').forEach((el) => el.setAttribute('aria-hidden', 'true'));
+    }
+    var gs = document.getElementById('kf-gs-photo');
+    if (this.state.page === 'start' && gs && !gs.querySelector('img') && window.__kfGsPhoto) gs.insertAdjacentHTML('beforeend', window.__kfGsPhoto);
+    if (this.state.page === 'start' && document.querySelector('.kf-gs')) {
+      document.querySelectorAll('.kf-gs-hide').forEach((el) => el.setAttribute('aria-hidden', 'true'));
+    }
+    if (this.state.page !== 'start') document.documentElement.classList.remove('kf-start');
+    const want = routeFor(this.state.page).title;
+    if (document.title !== want) {
+      const t = document.querySelector('title');
+      if (t) t.textContent = want;
+      document.title = want;
+    }
+    this.reveal();
+    this.hydrateStoryVideos();
+  }
+
+  // One hero photo per viewport: #kf-lcp on desktop, the body::before layer on phones (both
+  // set up in <head>). Leaving home removes them; arriving at home from another route puts
+  // them back, so the hero's white copy never lands on the light page background.
+  syncHeroPhoto() {
+    const root = document.documentElement;
+    const lcp = document.getElementById('kf-lcp');
+    if (this.state.page !== 'home') {
+      if (lcp) (lcp.closest('picture') || lcp).remove();
+      root.classList.remove('kf-home', 'kf-photo');
+      root.style.removeProperty('--kf-hero-h');
+      if (this.heroRO) this.heroRO.disconnect();
+      this.heroSeen = null;
+      return;
+    }
+    if (!root.classList.contains('kf-home')) root.classList.add('kf-photo');
+    if (window.matchMedia('(max-width: 760px)').matches) {
+      // On a phone homepage load the <head> script adds kf-poster once the headline has
+      // painted. Anywhere else (arrived from another route, or resized down) do it now.
+      if (!root.classList.contains('kf-poster') && !window.__kfPosterPending) {
+        if (window.__kfHeroPhoneSmall) root.classList.add('kf-poster-sm');
+        root.classList.add('kf-poster');
+      }
+    } else if (!lcp && window.__kfHeroPhoto && document.body) {
+      document.body.insertAdjacentHTML('afterbegin', window.__kfHeroPhoto);
+    }
+    const hero = document.querySelector('#dc-root .kf-hero');
+    if (hero && this.heroSeen !== hero && 'ResizeObserver' in window) {
+      if (!this.heroRO) this.heroRO = new ResizeObserver(() => this.sizeHeroPhoto());
+      this.heroRO.disconnect();
+      this.heroRO.observe(hero);
+      this.heroSeen = hero;
+    }
+    this.sizeHeroPhoto();
+  }
+
+  sizeHeroPhoto() {
+    const hero = document.querySelector('#dc-root .kf-hero');
+    if (!hero || this.state.page !== 'home') return;
+    const bottom = Math.ceil(hero.getBoundingClientRect().bottom + window.scrollY);
+    if (bottom > 0) document.documentElement.style.setProperty('--kf-hero-h', bottom + 'px');
+  }
+
+  // Closing the story modal (or leaving the page) pauses the player and drops its source,
+  // so a video the visitor closed does not keep playing or downloading in the background.
+  stopStoryVideo() {
+    const v = this.modalVideo;
+    this.modalVideo = null;
+    if (!v) return;
+    try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* detached already */ }
+  }
 
   // src is deliberately absent from the authored markup: an unresolved "{{ s.video }}" in a
   // real src attribute is fetched by the parser before the runtime can evaluate anything,
   // which is a failed request on every page load. sc-if cannot prevent it — the parser walks
   // straight through unknown elements — so the attribute itself must never hold a hole.
+  // The same goes for poster, which is why the story cards carry data-poster.
   hydrateStoryVideos() {
     if (typeof document === 'undefined') return;
-      const arm = (v) => {
+    const home = this.state.page === 'home';
+    const hole = (s) => !s || s.indexOf('{{') !== -1;
+    const arm = (v) => {
       if (!v || !v.isConnected) return;
-      if (!v.getAttribute('poster') && v.getAttribute('data-poster') && this.state.page === 'home') {
-        v.setAttribute('poster', v.getAttribute('data-poster'));
-      }
       const url = v.getAttribute('data-src');
-      if (!url || url.indexOf('{{') !== -1) return;
-      if (v.hasAttribute('data-hero') && this.state.page !== 'home') return;
+      if (hole(url)) return;
+      if (v.hasAttribute('data-hero') && !home) return;
+      // The modal <video> is reused between stories: Previous/Next only change its data-src,
+      // so a src that differs from data-src means a new story to load and play.
       if (v.getAttribute('src') === url) return;
       v.preload = 'none';
       v.setAttribute('src', url);
-      if (v.hasAttribute('data-autoplay') || v.hasAttribute('data-hero')) {
-        v.muted = true;
-        if (v.hasAttribute('data-hero')) { v.loop = true; v.playsInline = true; }
+      if (v.hasAttribute('data-hero')) {
+        v.muted = true; v.loop = true; v.playsInline = true;
         const pr = v.play();
         if (pr && pr.catch) pr.catch(() => {});
+      } else if (v.hasAttribute('data-autoplay')) {
+        // Opened by a tap, so try with sound; if the browser refuses, play muted (controls are on).
+        v.muted = false;
+        const pr = v.play();
+        if (pr && pr.catch) pr.catch(() => {
+          if (!v.isConnected || v.getAttribute('src') !== url) return;
+          v.muted = true;
+          const again = v.play();
+          if (again && again.catch) again.catch(() => {});
+        });
       }
     };
-    clearTimeout(this.heroTimer);
-    if (this.state.page !== 'home') this.heroReady = false;
+    if (!home) { clearTimeout(this.heroTimer); this.heroReady = false; }
+
+    const modal = document.querySelector('#dc-root video[data-autoplay]');
+    if (this.modalVideo && this.modalVideo !== modal) this.stopStoryVideo();
+    if (modal) { this.modalVideo = modal; arm(modal); }
+
     const wide = window.matchMedia('(min-width: 761px)').matches;
-    if (wide) {
-      document.querySelectorAll('img[data-wide-src]').forEach((img) => {
-        if (!img.getAttribute('src')) img.src = img.getAttribute('data-wide-src');
-      });
+    const heroNode = this.videoRef.current;
+    if (home && wide && heroNode && heroNode.isConnected && !heroNode.getAttribute('poster')) {
+      heroNode.setAttribute('poster', HERO_VIDEO_POSTER);
     }
     const net = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     const slow = !!(net && (net.saveData || /^(slow-2g|2g|3g)$/.test(String(net.effectiveType || ''))));
-    if (this.state.page === 'home' && wide && !slow && !this.heroReady) {
+    if (home && wide && !slow && !this.heroReady) {
       this.heroReady = true;
       const start = () => {
         if (this.state.page !== 'home') return;
         const node = this.videoRef.current;
         if (!node || !node.isConnected) return;
         node.setAttribute('data-src', HERO_VIDEO);
-        node.setAttribute('poster', 'assets/img/hero-poster.avif');
+        if (!node.getAttribute('poster')) node.setAttribute('poster', HERO_VIDEO_POSTER);
         arm(node);
       };
       const kick = () => { this.heroTimer = setTimeout(start, 1200); };
       if (document.readyState === 'complete') kick();
       else window.addEventListener('load', kick, { once: true });
     }
+
+    // Each story card shows its own still straight away, without its video loading. They wait
+    // for the load event so they never compete with the hero for bandwidth.
+    if (home) {
+      const posters = () => document.querySelectorAll('#dc-root video[data-story]').forEach((v) => {
+        const p = v.getAttribute('data-poster');
+        if (!hole(p) && v.getAttribute('poster') !== p) v.setAttribute('poster', p);
+      });
+      if (document.readyState === 'complete') posters();
+      else if (!this.postersPending) {
+        this.postersPending = true;
+        window.addEventListener('load', () => {
+          this.postersPending = false;
+          if (this.state.page === 'home') posters();
+        }, { once: true });
+      }
+    }
+
     if (!this.videoIO && 'IntersectionObserver' in window) {
       this.videoIO = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
@@ -1811,12 +1929,7 @@ class Component extends DCLogic {
         });
       }, { rootMargin: '200px 0px' });
     }
-    document.querySelectorAll('#dc-root video[data-src]').forEach((v) => {
-      if (v.hasAttribute('data-hero')) return;
-      if (v.hasAttribute('data-autoplay')) {
-        arm(v);
-        return;
-      }
+    document.querySelectorAll('#dc-root video[data-story]').forEach((v) => {
       if (v.getAttribute('src')) return;
       if (this.videoIO) this.videoIO.observe(v);
       else arm(v);
@@ -1832,6 +1945,8 @@ class Component extends DCLogic {
     if (this.onHash) { window.removeEventListener('popstate', this.onHash); window.removeEventListener('hashchange', this.onHash); }
     if (this.titleObserver) this.titleObserver.disconnect();
     if (this.videoIO) this.videoIO.disconnect();
+    if (this.heroRO) this.heroRO.disconnect();
+    this.stopStoryVideo();
     clearTimeout(this.heroTimer);
   }
 
@@ -1894,26 +2009,6 @@ class Component extends DCLogic {
     if (canon) canon.setAttribute('href', canonicalFor(page));
   }
 
-  componentDidUpdate() {
-    const poster = document.getElementById('kf-lcp');
-    if (this.state.page !== 'home') { if (poster) poster.remove(); }
-    if (this.state.page === 'home' && window.matchMedia('(max-width: 760px)').matches) {
-      document.querySelectorAll('#dc-root .kf-hero h1').forEach((el) => el.setAttribute('aria-hidden', 'true'));
-    }
-    var gs = document.getElementById('kf-gs-photo');
-    if (this.state.page === 'start' && gs && !gs.querySelector('img') && window.__kfGsPhoto) gs.insertAdjacentHTML('beforeend', window.__kfGsPhoto);
-    if (this.state.page === 'start' && document.querySelector('.kf-gs')) {
-      document.querySelectorAll('.kf-gs-hide').forEach((el) => el.setAttribute('aria-hidden', 'true'));
-    }
-    if (this.state.page !== 'start') document.documentElement.classList.remove('kf-start');
-    const want = routeFor(this.state.page).title;
-    if (document.title !== want) {
-      const t = document.querySelector('title');
-      if (t) t.textContent = want;
-      document.title = want;
-    }
-  }
-
   applyRoute(page, opts) {
     const r = routeFor(page);
     const url = hrefFor(page);
@@ -1943,14 +2038,14 @@ class Component extends DCLogic {
 
   storyData() {
     return [
-        { quote: '“I finally stuck to training”', body: 'Real accountability and coaching made training finally stick.', name: 'Consistency that finally clicked', accent: RED, video: MEDIA_CDN + '68ca51529fe3cfcf0f5282b7.mp4' },
-        { quote: '“I got my energy back”', body: 'For many members, the biggest win is feeling better every day.', name: 'More energy day to day', accent: RED, video: MEDIA_CDN + '68ca512f9fe3cf1e3c527f46.mp4' },
-        { quote: '“A couple who work out together stay strong together”', body: 'Training together built strength, consistency and momentum.', name: 'Harvey & Linda', accent: RED, video: MEDIA_CDN + '69ae60e080d35931b07583a7.mp4' },
-        { quote: '“It feels like medicine”', body: 'Ruby started for her mental health and found something that truly helped.', name: 'Ruby', accent: RED, video: MEDIA_CDN + '69ae60f26be28aeaf90990a4.mp4' },
-        { quote: '“Group fitness isn’t what I thought it would be”', body: 'Group coaching turned out better than he expected.', name: 'Steve Pretsel', accent: RED, video: MEDIA_CDN + '69ae552d80d35900e0744df3.mp4' },
-        { quote: '“The hardest part was picking up the phone”', body: 'For anyone still on the fence, this is the story to hear.', name: 'Jo', accent: RED, video: MEDIA_CDN + '69ae63566be28a993d09cc4d.mp4' },
-        { quote: '“I’m feeling like myself 10 years back”', body: 'Getting energy and confidence back, in his own words.', name: 'Vinay Gosain', accent: RED, video: MEDIA_CDN + '69ae55136be28a7cc608577d.mp4' },
-        { quote: '“Best decision I made”', body: 'A reminder of what can happen when you finally commit.', name: 'Best decision I made', accent: RED, video: MEDIA_CDN + '668c694eba223d7dc0f8e834.mp4' }
+        { quote: '“I finally stuck to training”', body: 'Real accountability and coaching made training finally stick.', name: 'Consistency that finally clicked', accent: RED, poster: 'assets/img/story-winter-warrior.webp', video: STORY_VIDEOS[0] },
+        { quote: '“I got my energy back”', body: 'For many members, the biggest win is feeling better every day.', name: 'More energy day to day', accent: RED, poster: 'assets/img/story-bike-woman.webp', video: STORY_VIDEOS[1] },
+        { quote: '“A couple who work out together stay strong together”', body: 'Training together built strength, consistency and momentum.', name: 'Harvey & Linda', accent: RED, poster: 'assets/img/story-noticeboard.webp', video: STORY_VIDEOS[2] },
+        { quote: '“It feels like medicine”', body: 'Ruby started for her mental health and found something that truly helped.', name: 'Ruby', accent: RED, poster: 'assets/img/story-coach.webp', video: STORY_VIDEOS[3] },
+        { quote: '“Group fitness isn’t what I thought it would be”', body: 'Group coaching turned out better than he expected.', name: 'Steve Pretsel', accent: RED, poster: 'assets/img/story-bikes.webp', video: STORY_VIDEOS[4] },
+        { quote: '“The hardest part was picking up the phone”', body: 'For anyone still on the fence, this is the story to hear.', name: 'Jo', accent: RED, poster: 'assets/img/story-hyped.webp', video: STORY_VIDEOS[5] },
+        { quote: '“I’m feeling like myself 10 years back”', body: 'Getting energy and confidence back, in his own words.', name: 'Vinay Gosain', accent: RED, poster: 'assets/img/story-floor.webp', video: STORY_VIDEOS[6] },
+        { quote: '“Best decision I made”', body: 'A reminder of what can happen when you finally commit.', name: 'Best decision I made', accent: RED, poster: 'assets/img/story-kettlebells.webp', video: STORY_VIDEOS[7] }
       ].map((s) => ({
       ...s,
       hasVideo: !!s.video,
