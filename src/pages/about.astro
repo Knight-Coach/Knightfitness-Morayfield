@@ -1,0 +1,160 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Quote from '~/components/kf/Quote.astro';
+import { PAGES, TRAINING_FACTS, ABOUT_IMAGES, VALUES, COACHES, SESSION_TYPES, SYSTEM_POINTS } from '~/data/site';
+
+const metadata = { title: PAGES.about.title, description: PAGES.about.description };
+---
+
+<Layout metadata={metadata}>
+  <section class="kf-dark bg-ink py-16 text-white md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <div class="max-w-3xl">
+        <p class="kf-eyebrow-dark">About us</p>
+        <h1 class="mt-4 text-4xl leading-[1.06] font-extrabold text-white md:text-6xl">
+          A coach in the room, and a plan on the board
+        </h1>
+        <p class="mt-5 text-lg leading-relaxed text-gray-200 md:text-xl">
+          Knight Fitness Morayfield is a coach-led training studio built for men and women at every fitness level. Not a
+          warehouse of machines, and not a bootcamp that leaves you behind — a room where a coach knows your name, your
+          history, and what you're working toward.
+        </p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="/get-started" class="kf-btn kf-btn-primary px-7">Try three sessions free</a>
+          <a href="/schedule" class="kf-btn kf-btn-ghost-dark px-7">See the timetable →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white py-14 md:py-20">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <dl class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {
+          TRAINING_FACTS.map((f) => (
+            <div class="kf-card p-5">
+              <dt class="text-sm font-bold tracking-wider text-gray-600 uppercase">{f.label}</dt>
+              <dd class="mt-1 font-heading text-lg font-bold text-ink">{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        {
+          ABOUT_IMAGES.map((img) => (
+            <img src={img.src} alt={img.alt} width="1100" height="825" loading="lazy" decoding="async" class="aspect-[4/3] w-full rounded-2xl object-cover" />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-band py-16 md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <h2 class="kf-h2 text-ink">What we believe</h2>
+      <ul class="mt-8 grid gap-4 md:grid-cols-2">
+        {
+          VALUES.map((v) => (
+            <li class="kf-card border-l-4 border-l-brand p-6">
+              <h3 class="text-xl font-bold text-ink">{v.title}</h3>
+              <p class="mt-2 text-gray-700">{v.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-white py-16 md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <div class="max-w-3xl">
+        <h2 class="kf-h2 text-ink">Who you'll train with</h2>
+        <p class="mt-4 text-lg leading-relaxed text-gray-700">
+          Every session is led by a coach — they set the plan, watch your technique, and adjust it to what your body can
+          do today.
+        </p>
+      </div>
+      <div class="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="kf-card overflow-hidden">
+          <img
+            src="/assets/img/coaches-team.jpg"
+            alt="The four Knight Fitness Morayfield coaches together in the studio"
+            width="1100"
+            height="1180"
+            loading="lazy"
+            decoding="async"
+            class="aspect-[4/3] w-full object-cover object-top"
+          />
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-ink">Your coaching team</h3>
+            <p class="mt-2 text-gray-700">
+              These are the people who will know your name, your goals and what your knees can handle on the day.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-6">
+          {
+            COACHES.map((c) => (
+              <div class="kf-card flex items-center gap-5 p-5">
+                <img src={c.photo} alt={c.name} width="420" height="420" loading="lazy" decoding="async" class="h-24 w-24 shrink-0 rounded-full object-cover" />
+                <div>
+                  <h3 class="text-xl font-bold text-ink">{c.name}</h3>
+                  <p class="mt-1 text-gray-700">{c.role}</p>
+                </div>
+              </div>
+            ))
+          }
+          <Quote
+            dark
+            text="“I joined 2 years ago and never looked back. I gained strength, confidence and friends I can call family.”"
+            cite="Abigail Dela Cruz — Google review"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-band py-16 md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <div class="max-w-3xl">
+        <h2 class="kf-h2 text-ink">What you'll train</h2>
+        <p class="mt-4 text-lg leading-relaxed text-gray-700">
+          Programming built around progression, not random workouts. Sessions rotate through four formats so you build
+          strength and fitness without ever grinding the same thing into the ground.
+        </p>
+      </div>
+      <ul class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {
+          SESSION_TYPES.map((t) => (
+            <li class="kf-card p-6">
+              <h3 class="text-lg font-bold text-ink">{t.name}</h3>
+              <p class="mt-2 text-gray-700">{t.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {
+          SYSTEM_POINTS.map((p) => (
+            <li class="rounded-2xl bg-white p-6 ring-1 ring-gray-200">
+              <div class="font-heading text-sm font-extrabold text-brand">{p.num}</div>
+              <h3 class="mt-2 text-lg font-bold text-ink">{p.title}</h3>
+              <p class="mt-2 text-gray-700">{p.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="kf-dark bg-ink py-16 text-center text-white md:py-20">
+    <div class="mx-auto max-w-3xl px-5 md:px-6">
+      <h2 class="kf-h2 text-white">The best way to understand it is to walk in</h2>
+      <p class="mt-4 text-lg text-gray-200">Three coach-led sessions, no cost. Then you decide.</p>
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/get-started" class="kf-btn kf-btn-primary px-8">Claim your 3-day pass</a>
+        <a href="/your-first-visit" class="kf-btn kf-btn-ghost-dark px-8">What happens on day one →</a>
+      </div>
+    </div>
+  </section>
+</Layout>

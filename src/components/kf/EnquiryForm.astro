@@ -1,0 +1,45 @@
+---
+import { FORMS, FORM_ORIGIN } from '~/data/site';
+
+export interface Props {
+  form: keyof typeof FORMS;
+  height?: number;
+  class?: string;
+}
+
+const { form, height = 640, class: className = '' } = Astro.props;
+const f = FORMS[form];
+---
+
+<iframe
+  src={f.src}
+  data-kf-form="enquiry"
+  data-thanks={f.thanks}
+  title={f.title}
+  loading="lazy"
+  class:list={['block w-full rounded-xl border-0 bg-white', className]}
+  style={`height:${height}px`}></iframe>
+
+<script is:inline define:vars={{ FORM_ORIGIN }}>
+  // Knight Admin's enquiry form posts {type: 'kf-form', height} as it renders, so the
+  // frame is sized to fit, and {submitted: true} once the enquiry is sent, at which
+  // point the visitor goes to the matching confirmation page (/thank-you or
+  // /message-received), where kfTrackLead() records the lead.
+  if (!window.__kfFormResizer) {
+    window.__kfFormResizer = true;
+    window.addEventListener('message', function (e) {
+      if (e.origin !== FORM_ORIGIN) return;
+      var d = e.data;
+      if (!d || typeof d !== 'object' || d.type !== 'kf-form') return;
+      var frame = Array.prototype.slice
+        .call(document.querySelectorAll('iframe[data-kf-form]'))
+        .find(function (f) {
+          return f.contentWindow === e.source;
+        });
+      if (!frame) return;
+      var h = parseInt(d.height, 10);
+      if (h >= 120 && h <= 4000) frame.style.height = h + 'px';
+      if (d.submitted && frame.dataset.thanks) window.location.assign(frame.dataset.thanks);
+    });
+  }
+</script>

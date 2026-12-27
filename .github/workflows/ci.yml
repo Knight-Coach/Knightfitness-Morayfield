@@ -6,9 +6,7 @@ on:
 
 jobs:
   test:
-    # ubuntu-latest is 26.04. Playwright 1.56.1 cannot install Chromium
-    # dependencies on that image, so the suite never starts. 24.04 is the
-    # newest runner this Playwright version supports.
+    # Pinned to 24.04: the newest image Playwright's Chromium dependencies install on cleanly.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -17,11 +15,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: npm run lighthouse
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
-          name: test-results
-          path: test-results/
+          name: lighthouse-report
+          path: lighthouse-report.json
           if-no-files-found: ignore

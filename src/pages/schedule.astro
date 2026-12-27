@@ -1,0 +1,96 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import { PAGES, SCHEDULE_FACTS, SCHEDULE_DAYS, SESSION_TYPES, PHONE_DISPLAY, PHONE_HREF_INTL } from '~/data/site';
+
+const metadata = { title: PAGES.schedule.title, description: PAGES.schedule.description };
+---
+
+<Layout metadata={metadata}>
+  <section class="kf-dark bg-ink py-16 text-white md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <div class="max-w-3xl">
+        <p class="kf-eyebrow-dark">Timetable</p>
+        <h1 class="mt-4 text-4xl leading-[1.06] font-extrabold text-white md:text-6xl">Sessions that fit around real life</h1>
+        <p class="mt-5 text-lg leading-relaxed text-gray-200 md:text-xl">
+          Every session is coach-led and scaled to you. Come to whichever times suit your week — no juggling, no pressure
+          to keep up.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white py-14 md:py-20">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <dl class="grid gap-4 sm:grid-cols-3">
+        {
+          SCHEDULE_FACTS.map((f) => (
+            <div class="kf-card p-5">
+              <dt class="text-sm font-bold tracking-wider text-gray-600 uppercase">{f.label}</dt>
+              <dd class="mt-1 font-heading text-lg font-bold text-ink">{f.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <h2 class="kf-h2 mt-14 text-ink">Team training timetable</h2>
+      <p class="mt-4 max-w-3xl text-lg text-gray-700">
+        Every class is coach-led, runs for 45 minutes, and can be scaled to suit your current level, injuries and
+        limitations.
+      </p>
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-kf-timetable>
+        {
+          SCHEDULE_DAYS.map((day) => (
+            <li class="kf-card p-5">
+              <div class="flex items-baseline justify-between gap-3 border-b border-gray-200 pb-3">
+                <h3 class="text-xl font-bold text-ink">{day.name}</h3>
+                <span class="text-sm font-semibold text-brand">{day.count}</span>
+              </div>
+              <ul class="mt-4 flex flex-wrap gap-2" aria-label={`${day.name} session times`}>
+                {day.slots.map((time) => (
+                  <li class="rounded-full bg-band px-3.5 py-1.5 font-heading text-sm font-bold text-ink">{time}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="bg-band py-16 md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <h2 class="kf-h2 text-ink">Session types</h2>
+      <p class="mt-4 max-w-3xl text-lg leading-relaxed text-gray-700">
+        Our programming is built around progression, not random workouts. Progress is measured and tested over time, so
+        you can see real improvement in strength, fitness and performance.
+      </p>
+      <ul class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {
+          SESSION_TYPES.map((t) => (
+            <li class="kf-card border-t-4 border-t-brand p-6">
+              <h3 class="text-lg font-bold text-ink">{t.name}</h3>
+              <p class="mt-2 text-gray-700">{t.body}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-8 max-w-3xl text-gray-700">
+        Every session runs for 45 minutes and is scaled to meet you where you're at — whether you're returning to
+        training, building confidence, or working around injuries and limitations.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-14 md:py-20">
+    <div class="kf-dark mx-5 flex max-w-6xl flex-col gap-6 rounded-3xl bg-ink p-8 text-white md:mx-auto md:flex-row md:items-center md:justify-between md:p-12">
+      <div>
+        <h2 class="text-2xl font-extrabold text-white md:text-3xl">Not sure which session to start with?</h2>
+        <p class="mt-2 text-gray-200">Call the studio and we'll pick the right time for you.</p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a href="/get-started" class="kf-btn kf-btn-primary">Book first session</a>
+        <a href={PHONE_HREF_INTL} class="kf-btn kf-btn-ghost-dark">{PHONE_DISPLAY}</a>
+      </div>
+    </div>
+  </section>
+</Layout>

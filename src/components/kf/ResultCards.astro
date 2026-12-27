@@ -1,0 +1,24 @@
+---
+import { WB_RESULTS } from '~/data/site';
+
+export interface Props {
+  limit?: number;
+}
+const { limit } = Astro.props;
+const list = typeof limit === 'number' ? WB_RESULTS.slice(0, limit) : WB_RESULTS;
+---
+
+<ul class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+  {
+    list.map((w) => (
+      <li class="kf-card overflow-hidden">
+        <img src={w.src} alt={w.alt} width="760" height="760" loading="lazy" decoding="async" class="aspect-square w-full object-cover" />
+        <div class="p-4">
+          <div class="font-heading text-2xl font-extrabold text-brand">{w.result}</div>
+          <div class="mt-1 font-semibold text-ink">{w.name}</div>
+          <div class="text-sm text-gray-600">{w.period}</div>
+        </div>
+      </li>
+    ))
+  }
+</ul>

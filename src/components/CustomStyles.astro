@@ -1,0 +1,42 @@
+---
+// Brand tokens for Knight Fitness Morayfield. Light mode only (ui.theme: 'light:only').
+// Fonts come from Astro's native Fonts API (see `fonts` in astro.config.ts and
+// <Font /> in Layout.astro): Plus Jakarta Sans for headings, Inter for body copy.
+//
+// Contrast (WCAG AA, >= 4.5:1 for body text):
+//   --kf-red  #a61b26 on #fff 7.4:1, on #f3f4f6 6.7:1, #fff on it 7.4:1
+//   --kf-ink  hsl(224 71% 4%) on #fff 19.9:1
+//   --kf-red-soft #fca5a5 on --kf-ink 10.6:1 (red accents on dark bands)
+---
+
+<style is:inline>
+  :root {
+    --aw-font-sans: var(--font-inter);
+    --aw-font-serif: var(--font-inter);
+    --aw-font-heading: var(--font-jakarta);
+
+    --kf-ink: hsl(224 71% 4%);
+    --kf-red-brand: hsl(356 72% 40%);
+    --kf-red: #a61b26;
+    --kf-red-dark: #8a1620;
+    --kf-red-soft: #fca5a5;
+    --kf-grey: #f3f4f6;
+
+    --aw-color-primary: #a61b26;
+    --aw-color-secondary: #8a1620;
+    --aw-color-accent: hsl(356 72% 40%);
+
+    --aw-color-text-heading: hsl(224 71% 4%);
+    --aw-color-text-default: #1f2937;
+    --aw-color-text-muted: #4b5563;
+    --aw-color-bg-page: #ffffff;
+    --aw-color-bg-page-dark: hsl(224 71% 4%);
+
+    color-scheme: light;
+
+    ::selection {
+      background-color: #fde2e4;
+      color: hsl(224 71% 4%);
+    }
+  }
+</style>

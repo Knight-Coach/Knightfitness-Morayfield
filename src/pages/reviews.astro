@@ -1,0 +1,266 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Eyebrow from '~/components/kf/Eyebrow.astro';
+import EnquiryForm from '~/components/kf/EnquiryForm.astro';
+import { PAGES, REVIEWS, REVIEW_STATS, REVIEW_ASSURANCES, GOOGLE_PROFILE, reviewCredit } from '~/data/site';
+
+const metadata = { title: PAGES.reviews.title, description: PAGES.reviews.description };
+const CAP = 20;
+const LONG = 340;
+const total = REVIEWS.length;
+---
+
+<Layout metadata={metadata}>
+  <section class="kf-dark bg-ink py-16 text-white md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <div class="max-w-3xl">
+        <p class="kf-eyebrow-dark">
+          <span class="h-2 w-2 rounded-full bg-brand-soft" aria-hidden="true"></span> Verified Google reviews · Morayfield QLD
+        </p>
+        <h1 class="mt-4 text-4xl leading-[1.06] font-extrabold text-white md:text-6xl">What Morayfield locals say</h1>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <span class="kf-stars text-xl" aria-hidden="true">★★★★★</span>
+          <span class="font-heading text-2xl font-extrabold text-white">5.0</span>
+          <a href={GOOGLE_PROFILE} target="_blank" rel="noopener" class="font-semibold text-brand-soft underline underline-offset-4">
+            Rated 5.0 on Google
+          </a>
+        </div>
+        <p class="mt-5 text-lg leading-relaxed text-gray-200">
+          Every review below is copied straight from our Google profile — real Morayfield locals, no paid testimonials and
+          no actors. Just your neighbours, telling the truth about what training here did for their life.
+        </p>
+        <a href="/get-started" class="kf-btn kf-btn-primary mt-7">Start with 3 free sessions →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-band py-14 md:py-20">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <dl class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {
+          REVIEW_STATS.map((stat) => (
+            <div class="kf-card flex flex-col-reverse p-5 text-center">
+              <dt class="mt-1 text-sm font-medium text-gray-700">{stat.label}</dt>
+              <dd class="font-heading text-3xl font-extrabold text-brand">{stat.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="mt-14">
+        <Eyebrow num="01">In their words</Eyebrow>
+        <h2 class="kf-h2 mt-4 text-ink">The results speak for themselves</h2>
+      </div>
+
+      <div class="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div class="w-full md:max-w-md">
+          <label for="kf-review-search" class="sr-only">Search reviews</label>
+          <input
+            id="kf-review-search"
+            type="search"
+            placeholder="Search reviews…"
+            autocomplete="off"
+            class="w-full rounded-full border border-gray-300 bg-white px-5 py-3 text-ink placeholder:text-gray-600 focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none"
+          />
+        </div>
+        <div class="flex items-center gap-2" role="group" aria-label="Sort reviews">
+          <span class="text-sm font-semibold text-gray-700">Sort</span>
+          {
+            [
+              ['newest', 'Newest'],
+              ['longest', 'Longest'],
+              ['shortest', 'Shortest'],
+            ].map(([key, label]) => (
+              <button
+                type="button"
+                data-sort={key}
+                aria-pressed={key === 'newest' ? 'true' : 'false'}
+                class="rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:border-brand aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white"
+              >
+                {label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class="mt-4 text-sm font-medium text-gray-700" data-review-count aria-live="polite">
+        Showing {Math.min(CAP, total)} of {total} reviews
+      </p>
+
+      <ul class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-review-list>
+        {
+          REVIEWS.map((r, i) => {
+            const long = r.text.length > LONG;
+            return (
+              <li
+                class="kf-card flex flex-col p-6"
+                data-review
+                data-order={i}
+                data-months={r.months}
+                data-len={r.text.length}
+                hidden={i >= CAP ? true : undefined}
+              >
+                <div class="flex items-center gap-3">
+                  <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink font-heading text-sm font-bold text-white" aria-hidden="true">
+                    {r.initials}
+                  </span>
+                  <div class="min-w-0">
+                    <h3 class="truncate font-heading text-base font-bold text-ink" data-review-name>
+                      {r.name}
+                    </h3>
+                    <p class="text-sm text-gray-600">{reviewCredit(r)}</p>
+                  </div>
+                </div>
+                <div class="mt-3 flex items-center gap-2 text-sm">
+                  <span class="kf-stars" role="img" aria-label="5 out of 5 stars">★★★★★</span>
+                  <span class="text-gray-600">{r.ago}</span>
+                </div>
+                <p
+                  class:list={['mt-3 whitespace-pre-line text-[15px] leading-relaxed text-gray-700', long && 'line-clamp-6']}
+                  data-review-text
+                  id={`review-${i}`}
+                >
+                  {r.text}
+                </p>
+                {long && (
+                  <button
+                    type="button"
+                    class="mt-3 self-start text-sm font-bold text-brand underline underline-offset-4"
+                    data-review-toggle
+                    aria-expanded="false"
+                    aria-controls={`review-${i}`}
+                  >
+                    More →
+                  </button>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+
+      <div class="mt-8 text-center" data-review-more-wrap>
+        <button type="button" class="kf-btn kf-btn-outline" data-review-more>
+          Show {total - CAP} more five-star reviews →
+        </button>
+      </div>
+
+      <div class="kf-card mt-8 p-8 text-center" data-review-empty hidden>
+        <h3 class="text-xl font-bold text-ink">No reviews match that</h3>
+        <p class="mt-2 text-gray-700">Try a different word, or clear the search to see all of them.</p>
+        <button type="button" class="kf-btn kf-btn-outline mt-4" data-review-clear>Clear search</button>
+      </div>
+
+      <div class="mt-10 flex flex-col items-start gap-4 rounded-2xl bg-white p-6 ring-1 ring-gray-200 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h3 class="font-heading text-lg font-bold text-ink">Already a member?</h3>
+          <p class="mt-1 text-gray-700">
+            Search “Knight Fitness Morayfield” on Google and tap Write a review — it is how the next nervous local finds us.
+          </p>
+        </div>
+        <a href={GOOGLE_PROFILE} target="_blank" rel="noopener" class="kf-btn kf-btn-outline shrink-0">Find us on Google Maps →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white py-16 md:py-24">
+    <div class="mx-auto grid max-w-7xl gap-10 px-5 md:px-6 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <h2 class="kf-h2 text-ink">You've read the reviews. Now it's your turn.</h2>
+        <p class="mt-4 text-lg leading-relaxed text-gray-700">
+          These are your neighbours. People who were exactly where you are right now — unsure, a bit nervous, wondering
+          whether it's worth it. Every one of them is glad they walked in.
+        </p>
+        <ul class="mt-6 space-y-3">
+          {
+            REVIEW_ASSURANCES.map((a) => (
+              <li class="flex items-start gap-3 font-medium text-ink">
+                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs text-white" aria-hidden="true">
+                  ✓
+                </span>
+                {a}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="rounded-3xl border border-gray-200 bg-band p-5 md:p-7">
+        <h3 class="text-2xl font-extrabold text-ink">Drop us a message</h3>
+        <p class="mt-2 text-gray-700">
+          A coach will reach out to learn about your goals and find the right program. No pressure, no hard sell.
+        </p>
+        <EnquiryForm form="reviews" height={640} class="mt-4" />
+        <p class="mt-3 text-center text-sm font-medium text-gray-600">Secure form · We reply within 1 business day</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-review-list]');
+  if (list) {
+    const CAP = 20;
+    const items = Array.from(list.querySelectorAll<HTMLElement>('[data-review]'));
+    const total = items.length;
+    const search = document.getElementById('kf-review-search') as HTMLInputElement;
+    const count = document.querySelector<HTMLElement>('[data-review-count]')!;
+    const moreWrap = document.querySelector<HTMLElement>('[data-review-more-wrap]')!;
+    const more = document.querySelector<HTMLButtonElement>('[data-review-more]')!;
+    const empty = document.querySelector<HTMLElement>('[data-review-empty]')!;
+    const sorts = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sort]'));
+    let sort = 'newest';
+    let showAll = false;
+
+    const render = () => {
+      const q = search.value.trim().toLowerCase();
+      const ordered = [...items].sort((a, b) => {
+        const n = (el: HTMLElement, k: string) => Number(el.dataset[k]);
+        if (sort === 'newest') return n(a, 'months') - n(b, 'months') || n(a, 'order') - n(b, 'order');
+        if (sort === 'longest') return n(b, 'len') - n(a, 'len');
+        return n(a, 'len') - n(b, 'len');
+      });
+      ordered.forEach((el) => list.appendChild(el));
+      const matches = ordered.filter((el) => !q || (el.textContent || '').toLowerCase().includes(q));
+      const visible = q || showAll ? matches : matches.slice(0, CAP);
+      ordered.forEach((el) => (el.hidden = !visible.includes(el)));
+      const n = visible.length;
+      count.textContent = q
+        ? n === 1
+          ? '1 matching review'
+          : `${n} matching reviews`
+        : `Showing ${n} of ${total} reviews`;
+      moreWrap.hidden = !!q || showAll || total <= CAP;
+      more.textContent = `Show ${Math.max(0, total - CAP)} more five-star reviews →`;
+      empty.hidden = n !== 0;
+    };
+
+    search.addEventListener('input', render);
+    sorts.forEach((b) =>
+      b.addEventListener('click', () => {
+        sort = b.dataset.sort || 'newest';
+        showAll = false;
+        sorts.forEach((s) => s.setAttribute('aria-pressed', String(s === b)));
+        render();
+      })
+    );
+    more.addEventListener('click', () => {
+      showAll = true;
+      render();
+    });
+    document.querySelector('[data-review-clear]')?.addEventListener('click', () => {
+      search.value = '';
+      render();
+      search.focus();
+    });
+    list.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-review-toggle]');
+      if (!btn) return;
+      const p = document.getElementById(btn.getAttribute('aria-controls') || '');
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      p?.classList.toggle('line-clamp-6', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Less →' : 'More →';
+    });
+    render();
+  }
+</script>
