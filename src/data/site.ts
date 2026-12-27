@@ -276,17 +276,16 @@ export const SCHEDULE_FACTS = [
 ];
 
 export const OPENING_HOURS = [
-  { day: 'Mon & Wed', times: '5:00am, 6:00am, 9:30am, 4:30pm, 5:20pm, 6:10pm' },
-  { day: 'Tue & Thu', times: '5:00am, 6:00am, 5:20pm, 6:10pm' },
+  { day: 'Mon – Thu', times: '5:00am, 6:00am, 9:30am, 4:30pm, 5:20pm, 6:10pm' },
   { day: 'Friday', times: '5:00am, 6:00am, 9:30am, 4:30pm' },
   { day: 'Saturday', times: '6:00am, 7:00am' },
 ];
 
 export const SCHEDULE_DAYS = [
   { name: 'Monday', count: '6 sessions', slots: ['5:00am', '6:00am', '9:30am', '4:30pm', '5:20pm', '6:10pm'] },
-  { name: 'Tuesday', count: '4 sessions', slots: ['5:00am', '6:00am', '5:20pm', '6:10pm'] },
+  { name: 'Tuesday', count: '6 sessions', slots: ['5:00am', '6:00am', '9:30am', '4:30pm', '5:20pm', '6:10pm'] },
   { name: 'Wednesday', count: '6 sessions', slots: ['5:00am', '6:00am', '9:30am', '4:30pm', '5:20pm', '6:10pm'] },
-  { name: 'Thursday', count: '4 sessions', slots: ['5:00am', '6:00am', '5:20pm', '6:10pm'] },
+  { name: 'Thursday', count: '6 sessions', slots: ['5:00am', '6:00am', '9:30am', '4:30pm', '5:20pm', '6:10pm'] },
   { name: 'Friday', count: '4 sessions', slots: ['5:00am', '6:00am', '9:30am', '4:30pm'] },
   { name: 'Saturday', count: '2 sessions', slots: ['6:00am', '7:00am'] },
 ];
