@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { listen } from '../scripts/serve.js';
-import { ROOT, routesFromIndex, CONFIRMATION_PAGES, LANDING_PAGES, FORM_ORIGIN } from './helpers.mjs';
+import { ROOT, routesFromIndex, CONFIRMATION_PAGES, FORM_ORIGIN } from './helpers.mjs';
 
 // Third-party hosts the page talks to: Google Fonts, the LeadConnector media
 // library, Google Maps. (Knight Admin's enquiry form is stood in for below.) Their availability is not something this
@@ -203,6 +203,17 @@ test('old-site URLs redirect to the new routes', async () => {
   const { page } = await open(base + '/team-training');
   assert.equal(new URL(page.url()).pathname, '/about');
   await page.close();
+});
+
+test('the retired 6 Week Challenge and 42 Hard URLs redirect to the home page', async () => {
+  for (const path of ['/6-week-challenge', '/6-week-challenge/', '/42-hard', '/42-hard.html']) {
+    const res = await fetch(base + path, { redirect: 'manual' });
+    assert.ok([301, 308].includes(res.status), `${path} answered ${res.status}, not a permanent redirect`);
+    const { page } = await open(base + path);
+    assert.equal(new URL(page.url()).pathname, '/', `${path} did not land on the home page`);
+    assert.equal(await page.title(), routes[0].title);
+    await page.close();
+  }
 });
 
 test('mobile viewport: nav collapses to a menu button and the page does not scroll sideways', async () => {
@@ -487,6 +498,45 @@ test('arriving at the homepage from another route still puts the photo behind th
   }
 });
 
+// The homepage's page background is dark (it sits behind the hero photo), so any
+// section without a background of its own shows its dark copy on near-black.
+test('homepage headings and copy contrast with the background they actually sit on', async () => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const { page } = await open(base + '/', viewport);
+    const result = await page.evaluate(() => {
+      const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+      const lum = ([r, g, b]) => {
+        const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const low = [];
+      for (const el of document.querySelectorAll('#dc-root main h2, #dc-root main p')) {
+        if (!el.textContent.trim() || !el.getClientRects().length) continue;
+        // Nearest ancestor that paints something. Photos and gradients are judged by eye, not here.
+        let bg = null;
+        for (let n = el; n; n = n.parentElement) {
+          const s = getComputedStyle(n);
+          if (s.backgroundImage !== 'none') break;
+          const c = rgb(s.backgroundColor);
+          if (c.length === 3 || c[3] > 0.5) { bg = c; break; }
+        }
+        if (!bg) continue;
+        const a = lum(rgb(getComputedStyle(el).color));
+        const b = lum(bg);
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (ratio < 4.5) low.push(`${ratio.toFixed(2)}:1 "${el.textContent.trim().slice(0, 50)}"`);
+      }
+      // The light bands must reach both edges of the window, not just the 1200px column.
+      const bands = [...document.querySelectorAll('#dc-root main section.kf-band')].map((s) => getComputedStyle(s).boxShadow);
+      return { low, bands };
+    });
+    assert.deepEqual(result.low, [], `${viewport.width}px: low-contrast text`);
+    assert.equal(result.bands.length, 3, `${viewport.width}px: expected three light bands`);
+    for (const shadow of result.bands) assert.match(shadow, /0px 0px 0px \d{3,}px/, `${viewport.width}px: band is not full-bleed (${shadow})`);
+    await page.close();
+  }
+});
+
 test('every member story card has its own poster, shown without loading its video', async () => {
   const { page, errors } = await open(base + '/', { width: 390, height: 844 });
   await page.waitForFunction(() => document.readyState === 'complete');
@@ -681,158 +731,6 @@ for (const page of CONFIRMATION_PAGES) {
     // row squeezed it and the wordmark slid under the phone number.
     for (const width of [320, 360, 390, 430]) {
       const { page: pg } = await open(base + page.path, { ...STANDALONE, width, height: 800 });
-      const problem = await pg.evaluate(() => {
-        const boxes = [...document.querySelectorAll('#dc-root header *')]
-          .filter((e) => e.children.length === 0 && e.getBoundingClientRect().width > 0)
-          .map((e) => { const r = e.getBoundingClientRect();
-            return { text: (e.textContent || 'image').trim().slice(0, 20) || 'image', x: r.x, right: r.right }; });
-        for (let i = 0; i < boxes.length - 1; i++) {
-          if (boxes[i].right > boxes[i + 1].x + 1) return `"${boxes[i].text}" overlaps "${boxes[i + 1].text}"`;
-        }
-        const scroll = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-        return scroll > 0 ? `page scrolls sideways by ${scroll}px` : null;
-      });
-      assert.equal(problem, null, `${page.path} at ${width}px: ${problem}`);
-      if (shots && width === 390) await pg.screenshot({ path: join(shots, `${page.path.slice(1)}-mobile.png`), fullPage: true });
-      await pg.close();
-    }
-  });
-}
-
-// ---------------------------------------------------------------------------
-// The campaign landing pages. Public, indexed, and served as their own files,
-// so each has to render, embed its form and behave on a phone on its own.
-// ---------------------------------------------------------------------------
-
-for (const page of LANDING_PAGES) {
-  test(`${page.path} renders, is indexable and carries its own canonical`, async () => {
-    const { page: pg, errors, failed } = await open(base + page.path, STANDALONE);
-    assert.equal(await pg.title(), page.title);
-    assert.equal(await pg.locator('meta[name="robots"]').count(), 0, 'a campaign page must not be noindex');
-    assert.equal(
-      await pg.getAttribute('link[rel="canonical"]', 'href'),
-      `https://knightfitness-morayfield.com.au${page.path}`
-    );
-    assert.equal((await pg.locator('#dc-root h1').first().innerText()).replace(/\s+/g, ' ').trim(), page.h1);
-    const holes = await pg.evaluate(() => {
-      const root = document.querySelector('#dc-root');
-      return {
-        unresolved: root.querySelectorAll('.sc-missing, .sc-unresolved, .sc-placeholder-error, .sc-logic-error').length,
-        braces: (root.innerText.match(/\{\{/g) || []).length
-      };
-    });
-    assert.deepEqual(holes, { unresolved: 0, braces: 0 });
-    assert.deepEqual(firstParty(failed), []);
-    assert.deepEqual(errors.filter((e) => !EXTERNAL.test(e)), []);
-    if (shots) await pg.screenshot({ path: join(shots, `${page.path.slice(1)}-desktop.png`), fullPage: true });
-    await pg.close();
-  });
-
-  test(`${page.path} is served as its own file, not swallowed by the app router`, async () => {
-    const res = await fetch(base + page.path);
-    const html = await res.text();
-    assert.equal(res.status, 200);
-    assert.ok(html.includes(`<link rel="canonical" href="https://knightfitness-morayfield.com.au${page.path}">`),
-      'served the app shell instead of the landing page');
-    assert.ok(html.length < 40000, `expected the small standalone page, got ${html.length} bytes`);
-  });
-
-  test(`${page.path} loads its images and embeds the registration form`, async () => {
-    const { page: pg } = await open(base + page.path, STANDALONE);
-    const broken = await pg.evaluate(() => Array.from(document.images)
-      .filter((i) => !i.complete || i.naturalWidth === 0)
-      .map((i) => i.getAttribute('src')));
-    assert.deepEqual(broken, [], 'images failed to load');
-    if (page.closed) {
-      assert.equal(await pg.locator('iframe[src*="leadconnectorhq"]').count(), 0, 'the closed round still embeds the payment form');
-      assert.match(await pg.locator('#signup').innerText(), /Registrations for this round have closed/);
-      assert.equal(await pg.locator('a[href="tel:+61482075085"]').count() > 0, true);
-      assert.equal(await pg.locator('a[href="https://knightfitness-morayfield.com.au/get-started"]').count() > 0, true);
-      await pg.close();
-      return;
-    }
-    if (page.registrationForm) {
-      // HighLevel's paid registration form: blocked here like every third-party host (EXTERNAL), so only its embed is checked.
-      assert.equal(await pg.locator(`iframe[src*="widget/form/${page.registrationForm}"]`).count(), 1, 'the registration form is not embedded');
-      await pg.close();
-      return;
-    }
-    const frame = `iframe[data-kf-form][src*="src=${page.formSource}"]`;
-    assert.equal(await pg.locator(frame).count(), 1, `the enquiry form for ${page.formSource} is not embedded`);
-    await pg.locator(frame).scrollIntoViewIfNeeded();
-    await pg.waitForFunction((sel) => document.querySelector(sel)?.style.height === '731px', frame, { timeout: 5000 });
-    await pg.frameLocator(frame).locator('#send').click();
-    await pg.waitForURL(base + '/message-received', { timeout: 5000 });
-    await pg.close();
-  });
-
-  test(`${page.path} counts down to the kickoff and scrolls to the form`, async () => {
-    const { page: pg } = await open(base + page.path, STANDALONE);
-    // The four counter values are the only tabular-nums text on the page, which
-    // is a sturdier handle than the labels around them. Once kickoff has passed
-    // the page hides the counter (showCountdown) instead of ticking at zero.
-    const readCounter = () => pg.evaluate(() => [...document.querySelectorAll('#dc-root div')]
-      .filter((d) => getComputedStyle(d).fontVariantNumeric === 'tabular-nums')
-      .map((d) => d.textContent.trim()));
-    const kickoff = Date.parse((await pg.locator('script[type="text/x-dc"]').innerText())
-      .match(/const KICKOFF = Date\.parse\('([^']+)'\)/)[1]);
-    const first = await readCounter();
-    if (Date.now() >= kickoff) {
-      assert.deepEqual(first, [], 'countdown should be hidden once the challenge has started');
-    } else {
-      assert.equal(first.length, 4, `the countdown should show four units, showed ${first.length}`);
-      assert.ok(first.every((v) => /^\d+$/.test(v)), `countdown values should be numbers, got ${first.join(':')}`);
-      await pg.waitForTimeout(1200);
-      assert.notDeepEqual(await readCounter(), first, 'the countdown is frozen');
-    }
-
-    if (page.closed) {
-      const href = await pg.locator('#dc-root header a').last().getAttribute('href');
-      assert.equal(href, 'https://knightfitness-morayfield.com.au/get-started');
-      await pg.close();
-      return;
-    }
-    // The header CTA scrolls the registration card up under the sticky header
-    // rather than navigating anywhere, so check where the card ends up.
-    await pg.locator('#dc-root header button').first().click();
-    await pg.waitForFunction(
-      () => Math.abs(document.getElementById('signup').getBoundingClientRect().top - 80) < 12,
-      undefined,
-      { timeout: 5000 }
-    );
-    await pg.close();
-  });
-
-  test(`${page.path} is reachable by clicking through from the site`, async () => {
-    const { page: pg } = await open(base + '/6-week-challenge');
-    const link = pg.locator(`#dc-root a[href="${page.path}"]`).first();
-    assert.ok(await link.count(), `no link to ${page.path} on /6-week-challenge`);
-    await link.click();
-    await pg.waitForURL(base + page.path);
-    await pg.waitForFunction((t) => document.title === t, page.title, { timeout: 15000 });
-    await pg.close();
-  });
-
-  test(`${page.path} does not collide, clip or scroll sideways at any phone width`, async () => {
-    for (const width of [320, 360, 390, 430]) {
-      const { page: pg } = await open(base + page.path, { ...STANDALONE, width, height: 800 });
-      // The page wrapper sets overflow-x: hidden, so a column that cannot shrink
-      // — a bare minmax(330px, 1fr), say — is silently cropped instead of
-      // producing a sideways scrollbar. Measure the content, not the scrollbar.
-      const clipped = await pg.evaluate(() => {
-        const vw = document.documentElement.clientWidth;
-        return [...document.querySelectorAll('#dc-root *')]
-          .filter((el) => el.children.length === 0 && (el.textContent.trim() || el.tagName === 'IMG'))
-          // The oversized "42" watermarks and the marquee run off-screen by design.
-          .filter((el) => getComputedStyle(el).position !== 'absolute' && !el.closest('[data-marquee]'))
-          .filter((el) => {
-            const r = el.getBoundingClientRect();
-            return r.width > 0 && (r.right > vw + 1 || r.left < -1);
-          })
-          .map((el) => `"${(el.textContent.trim() || el.getAttribute('alt') || 'image').slice(0, 30)}"`);
-      });
-      assert.deepEqual(clipped, [], `${page.path} at ${width}px: content is cut off`);
-
       const problem = await pg.evaluate(() => {
         const boxes = [...document.querySelectorAll('#dc-root header *')]
           .filter((e) => e.children.length === 0 && e.getBoundingClientRect().width > 0)

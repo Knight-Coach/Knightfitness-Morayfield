@@ -338,6 +338,15 @@
   p { margin: 0; text-wrap: pretty; }
   img { -webkit-user-drag: none; }
   ::selection { background: hsl(356 72% 51% / 0.25); }
+  /* A light band behind a max-width section, painted edge to edge. The homepage
+     has a dark page background (behind the hero photo), so a section with no
+     background of its own and dark text needs this to stay readable. The spread
+     shadow fills the viewport width; clip-path trims it to the section's height. */
+  .kf-band {
+    background-color: hsl(220 14% 96%);
+    box-shadow: 0 0 0 100vmax hsl(220 14% 96%);
+    clip-path: inset(0 -100vmax);
+  }
   @keyframes kfScrollL { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 10px)); } }
   @keyframes kfScrollR { from { transform: translateX(calc(-50% - 10px)); } to { transform: translateX(0); } }
   @media (prefers-reduced-motion: reduce) { [data-marquee] { animation: none !important; } }
@@ -560,7 +569,7 @@
       </div>
     </section>
 
-    <section style="max-width: 1200px; margin: 0 auto; padding: 88px 24px;">
+    <section class="kf-band" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px;">
       <div data-reveal="" style="max-width: 48em;">
         <div style="display: flex; align-items: center; gap: 14px;">
           <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 12px; color: hsl(356 72% 40%); letter-spacing: 0.08em;">02</span>
@@ -654,7 +663,7 @@
     </section>
     </sc-if>
 
-    <section style="max-width: 1200px; margin: 0 auto; padding: 88px 24px;">
+    <section class="kf-band" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px;">
       <div data-reveal="" style="max-width: 46em;">
         <div style="display: flex; align-items: center; gap: 14px;">
           <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 12px; color: hsl(356 72% 40%); letter-spacing: 0.08em;">04</span>
@@ -665,7 +674,6 @@
         <p style="font-size: clamp(15.5px, 1.2vw, 18px); line-height: 1.6; color: hsl(220 10% 38%); margin-top: 18px;">Haven't trained in years? Nervous about gyms? Not sure what to do? That is exactly who this place is built for.</p>
         <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px;">
           <a href="{{ hFirst }}" onClick="{{ goFirst }}" style="font-size: 15px; font-weight: 700;">Read the full first-visit walkthrough →</a>
-          <a href="{{ hChallenge }}" onClick="{{ goChallenge }}" style="font-size: 15px; font-weight: 700;">Or see the 6 Week Challenge →</a>
         </div>
       </div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin-top: 48px;">
@@ -841,7 +849,7 @@
       </div>
     </section>
 
-    <section style="max-width: 1200px; margin: 0 auto; padding: 88px 24px;">
+    <section class="kf-band" style="max-width: 1200px; margin: 0 auto; padding: 88px 24px;">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 44px; align-items: center;">
         <div data-reveal="">
           <div style="display: flex; align-items: center; gap: 14px;">
@@ -1319,90 +1327,6 @@
   </main>
   </sc-if>
 
-  <!-- ============================= 6 WEEK CHALLENGE ============================= -->
-  <sc-if value="{{ isChallenge }}" hint-placeholder-val="{{ false }}">
-  <main data-screen-label="6 Week Challenge">
-    <section style="position: relative; background: hsl(224 71% 4%); overflow: hidden;">
-      <div style="position: absolute; top: -220px; left: -120px; width: 700px; height: 700px; border-radius: 9999px; background: radial-gradient(circle, hsl(356 72% 51% / 0.2), transparent 62%); pointer-events: none;"></div>
-      <div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 76px 24px 104px;">
-        <div style="max-width: 46em;">
-          <div style="display: inline-flex; align-items: center; gap: 9px; background: hsl(356 72% 51% / 0.16); border: 1px solid hsl(356 72% 51% / 0.35); color: hsl(356 78% 66%); padding: 8px 15px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;">{{ intakeBadge }}</div>
-          <h1 style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(34px, 4.4vw, 60px); line-height: 1.0; letter-spacing: -0.04em; margin-top: 20px; color: #fff;">The 6 Week Challenge</h1>
-          <p style="font-size: clamp(16px, 1.3vw, 19px); line-height: 1.6; color: hsl(217 10% 72%); margin-top: 22px;">A short, structured block with a start line and a finish line. We measure you at the beginning, coach you through six weeks of training and nutrition, then measure again — so the result is a number you can see, not a feeling you have to guess at.</p>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px;">
-            <a href="#challenge-enquiry" style="font-size: 15.5px; font-weight: 700; color: #fff; background: linear-gradient(135deg, hsl(356 72% 40%), hsl(354 74% 38%)); padding: 17px 28px; border-radius: 12px; box-shadow: 0 14px 30px -12px hsl(356 72% 51% / 0.6);" style-hover="color: #fff; opacity: 0.93;">{{ intakeCta }}</a>
-            <a href="tel:+61482075085" style="font-size: 15.5px; font-weight: 600; color: #fff; background: hsl(0 0% 100% / 0.14); border: 1.5px solid hsl(0 0% 100% / 0.85); padding: 17px 26px; border-radius: 12px;" style-hover="color: #fff; background: hsl(0 0% 100% / 0.24);">Call the studio</a>
-          </div>
-          <!-- The named block currently taking registrations. /42-hard is a real
-               file rather than a route, so this is an ordinary full page load and
-               not a router link. Remove this line when the challenge is over. -->
-          <p style="font-size: 15px; line-height: 1.6; color: hsl(217 10% 72%); margin-top: 22px;">The block now taking registrations is <a href="{{ h42Hard }}" style="font-weight: 700; color: hsl(356 78% 66%);" style-hover="color: hsl(356 85% 75%);">42 Hard</a> — 42 days, starting Monday 26 October and finishing at the Christmas party.</p>
-        </div>
-      </div>
-    </section>
-    <section style="max-width: 1200px; margin: 0 auto; padding: 0 24px 88px;">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 20px; margin-top: -68px;">
-        <sc-for list="{{ challengeIncludes }}" as="c" hint-placeholder-count="4">
-          <div style="background: #fff; border: 1px solid hsl(220 13% 91% / 0.7); border-radius: 20px; padding: 28px; box-shadow: 0 24px 48px -26px rgb(0 0 0 / 0.35); border-top: 4px solid hsl(356 72% 40%);">
-            <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 17.5px; letter-spacing: -0.02em;">{{ c.title }}</h2>
-            <p style="font-size: 14px; line-height: 1.6; color: hsl(220 10% 38%); margin-top: 10px;">{{ c.body }}</p>
-          </div>
-        </sc-for>
-      </div>
-      <div data-reveal="" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 44px; margin-top: 72px; align-items: center;">
-        <div>
-          <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(26px, 2.8vw, 38px); letter-spacing: -0.032em;">Why six weeks works</h2>
-          <p style="font-size: 16px; line-height: 1.65; color: hsl(220 10% 38%); margin-top: 14px;">We run a new block every month, so you are never more than a few weeks from a start line. Six weeks is long enough for real change and short enough to commit to when your calendar is full. There's a defined finish line, a coach checking in every week, and a group going through it at the same time as you.</p>
-          <p style="font-size: 16px; line-height: 1.65; color: hsl(220 10% 38%); margin-top: 14px;">Most people who finish a block keep training afterwards — not because they signed up for something, but because six weeks was enough to make it a habit.</p>
-          <a href="#challenge-enquiry" style="display: inline-block; margin-top: 24px; font-size: 15px; font-weight: 700; color: #fff; background: linear-gradient(135deg, hsl(356 72% 40%), hsl(354 74% 38%)); padding: 16px 26px; border-radius: 12px;" style-hover="color: #fff; opacity: 0.93;">{{ intakeCta }}</a>
-        </div>
-        <img src="assets/img/challenge-group.jpg" alt="A Knight Fitness challenge group" loading="lazy" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 22px; display: block; box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.35);" />
-      </div>
-      <div data-reveal="" style="margin-top: 72px;">
-        <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(26px, 2.8vw, 38px); letter-spacing: -0.032em;">What people actually lost</h2>
-        <p style="font-size: 16px; line-height: 1.6; color: hsl(220 10% 38%); margin-top: 12px; max-width: 46em;">Real Morayfield members, real numbers, measured at the start and the end of their block.</p>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 18px; margin-top: 26px;">
-          <sc-for list="{{ wbResults }}" as="w" hint-placeholder-count="8">
-              <div style="height: 100%; background: #fff; border: 1px solid hsl(220 13% 91% / 0.7); border-radius: 20px; overflow: hidden; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);">
-                <img src="{{ w.src }}" alt="{{ w.alt }}" loading="lazy" style="width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block;" />
-                <div style="padding: 16px 18px 18px;">
-                  <div style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: hsl(356 72% 40%);">{{ w.result }}</div>
-                  <div style="font-size: 13.5px; font-weight: 700; margin-top: 5px;">{{ w.name }}</div>
-                  <div style="font-size: 12px; color: hsl(220 10% 38%); margin-top: 2px;">{{ w.period }}</div>
-                </div>
-              </div>
-          </sc-for>
-        </div>
-      </div>
-    </section>
-    <section id="challenge-enquiry" style="background: hsl(224 71% 4%); scroll-margin-top: 84px;">
-      <div style="max-width: 1200px; margin: 0 auto; padding: 76px 24px 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 44px; align-items: start;">
-        <div>
-          <div style="font-size: 11.5px; font-weight: 700; color: hsl(356 78% 62%); text-transform: uppercase; letter-spacing: 0.16em;">Next intake</div>
-          <h2 style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(28px, 3vw, 42px); line-height: 1.05; letter-spacing: -0.035em; margin-top: 16px; color: #fff;">Ask us about the {{ intakeMonth }} block</h2>
-          <p style="font-size: clamp(15.5px, 1.2vw, 18px); line-height: 1.6; color: hsl(217 10% 72%); margin-top: 18px; max-width: 34em;">Send a message and a coach will come back to you with the start date, what the block costs and whether it's the right fit for where you're at. No obligation, and no sales pitch.</p>
-          <div style="display: grid; gap: 13px; margin-top: 28px;">
-            <sc-for list="{{ challengeAsk }}" as="a" hint-placeholder-count="4">
-              <div style="display: flex; gap: 12px; align-items: baseline; font-size: 15.5px; font-weight: 500; color: #fff;">
-                <span style="color: hsl(160 84% 45%); font-weight: 800; font-size: 12px;">✓</span>{{ a }}
-              </div>
-            </sc-for>
-          </div>
-          <div style="border-top: 1px solid hsl(0 0% 100% / 0.12); margin-top: 30px; padding-top: 26px;">
-            <p style="font-size: 14.5px; color: hsl(217 10% 68%);">Would rather talk it through?</p>
-            <a href="tel:+61482075085" style="display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 700; color: #fff; background: hsl(0 0% 100% / 0.08); border: 1px solid hsl(0 0% 100% / 0.18); padding: 14px 22px; border-radius: 11px;" style-hover="color: #fff; background: hsl(0 0% 100% / 0.15);">Call 0482 075 085</a>
-          </div>
-        </div>
-        <div style="background: #fff; border: 1px solid hsl(220 13% 91% / 0.7); border-radius: 22px; padding: 28px; box-shadow: 0 24px 48px -26px rgb(0 0 0 / 0.5);">
-          <h3 style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.025em;">Send us a message</h3>
-          <p style="font-size: 14.5px; color: hsl(220 10% 38%); margin-top: 9px;">Tell us your goals and we'll reply within a few hours.</p>
-          <iframe src="https://knight-agent.vercel.app/form/enquiry?embed=1&amp;site=morayfield&amp;program=not-sure-yet&amp;fix=program&amp;src=morayfield-6-week-challenge" data-kf-form="enquiry" data-thanks="/message-received" title="Ask about the 6 Week Challenge" loading="lazy" style="width: 100%; height: 640px; border: 0; border-radius: 14px; margin-top: 18px; display: block;"></iframe>
-        </div>
-      </div>
-    </section>
-  </main>
-  </sc-if>
-
   <!-- ============================= FIRST VISIT ============================= -->
   <sc-if value="{{ isFirst }}" hint-placeholder-val="{{ false }}">
   <main data-screen-label="First Visit">
@@ -1653,7 +1577,6 @@ const ROUTES = [
   { page: 'about', slug: 'about', title: 'About & Team Training — Knight Fitness Morayfield', desc: 'Meet the coaches and see how team training works at Knight Fitness Morayfield. Coach-led sessions scaled to every fitness level.' },
   { page: 'schedule', slug: 'schedule', title: 'Timetable — Knight Fitness Morayfield', desc: 'Session times at Knight Fitness Morayfield. Coach-led team training mornings, afternoons and Saturdays.' },
   { page: 'reviews', slug: 'reviews', title: 'Reviews — Knight Fitness Morayfield', desc: 'Read what Morayfield locals say about training at Knight Fitness. Rated 5.0 on Google.' },
-  { page: 'challenge', slug: '6-week-challenge', title: '6 Week Challenge — Knight Fitness Morayfield', desc: 'A six-week reset with measurements, nutrition guidance and weekly accountability at Knight Fitness Morayfield.' },
   { page: 'first', slug: 'your-first-visit', title: 'Your First Visit — Knight Fitness Morayfield', desc: 'Exactly what happens on your first visit to Knight Fitness Morayfield, so nothing about walking in is a surprise.' },
   { page: 'start', slug: 'get-started', title: 'Claim Your 3-Day Pass — Knight Fitness Morayfield', desc: 'Three free coach-led sessions at Knight Fitness Morayfield. No lock-in, no gym experience needed.' },
   { page: 'contact', slug: 'contact', title: 'Contact — Knight Fitness Morayfield', desc: 'Knight Fitness Morayfield, 125 Morayfield Road, Caboolture South QLD 4510. Call 0482 075 085 or send a message.' }
@@ -1705,7 +1628,7 @@ class Component extends DCLogic {
   componentDidMount() {
     this.applyRoute(pageFromSlug(currentLocation()), { replace: true });
     this.onHash = () => {
-      // In-page fragments (#challenge-enquiry) also fire hashchange. Only treat a
+      // In-page fragments (#book) also fire hashchange. Only treat a
       // fragment as navigation when it actually matches a route, otherwise the
       // router would default to home and unmount the section being linked to.
       const frag = String(currentLocation() || '').replace(/^#\/?/, '').replace(/^\/+|\/+$/g, '').toLowerCase();
@@ -1983,19 +1906,6 @@ class Component extends DCLogic {
     this.failsafe = setTimeout(() => nodes.forEach((el) => { if (el.style.opacity === '0') show(el); }), 4000);
   }
 
-  intake() {
-    const now = new Date();
-    // Past the 20th the current month's block is already underway, so point at the next one.
-    const target = new Date(now.getFullYear(), now.getMonth() + (now.getDate() > 20 ? 1 : 0), 1);
-    const month = target.toLocaleString('en-AU', { month: 'long' });
-    return {
-      intakeBadge: 'Spots open for ' + month,
-      intakeCta: 'Join the ' + month + ' intake →',
-      intakeUnit: 'per block',
-      intakeMonth: month
-    };
-  }
-
   setMeta(page) {
     const r = routeFor(page);
     const t = document.querySelector('title');
@@ -2177,18 +2087,16 @@ class Component extends DCLogic {
     return {
       isHome: p === 'home', isAbout: p === 'about', isSchedule: p === 'schedule',
       isContact: p === 'contact', isStart: p === 'start',
-      isChallenge: p === 'challenge', isFirst: p === 'first',
+      isFirst: p === 'first',
       isReviews: p === 'reviews', goReviews: this.nav('reviews'),
-      ...this.intake(),
       readAllLabel: 'Read all ' + REVIEWS.length + ' reviews \u2192',
       ...this.reviewsPage(),
       goHome: this.nav('home'), goStart: this.nav('start'), goContact: this.nav('contact'),
-      goTraining: this.nav('about'), goChallenge: this.nav('challenge'), goFirst: this.nav('first'),
+      goTraining: this.nav('about'), goFirst: this.nav('first'),
       goSchedule: this.nav('schedule'),
       hStart: hrefFor('start'), hContact: hrefFor('contact'), hFirst: hrefFor('first'),
-      hHome: hrefFor('home'), hChallenge: hrefFor('challenge'),
+      hHome: hrefFor('home'),
       hReviews: hrefFor('reviews'), hSchedule: hrefFor('schedule'),
-      h42Hard: fileHrefFor('/42-hard'),
       googleProfile: GOOGLE_PROFILE,
       lightboxOpen: this.state.lightbox !== null,
       lightboxSrc: this.state.lightbox === null ? '' : TRANSFORMS[this.state.lightbox],
@@ -2235,7 +2143,6 @@ class Component extends DCLogic {
       footerLinks: [
         { label: 'Home', href: hrefFor('home'), go: this.nav('home') },
         { label: 'About', href: hrefFor('about'), go: this.nav('about') },
-        { label: '6 week challenge', href: hrefFor('challenge'), go: this.nav('challenge') },
         { label: 'Your first visit', href: hrefFor('first'), go: this.nav('first') },
         { label: 'Schedule', href: hrefFor('schedule'), go: this.nav('schedule') },
         { label: 'Reviews', href: hrefFor('reviews'), go: this.nav('reviews') },
@@ -2333,13 +2240,6 @@ class Component extends DCLogic {
         { label: 'Progress', value: 'Measured and re-tested' }
       ],
 
-      challengeIncludes: [
-        { title: 'Start and finish measurements', body: 'We measure where you begin so the change at the end is a number, not a guess.' },
-        { title: 'Nutrition guidance', body: 'Simple, liveable guidance that fits around work, family and the food you actually eat.' },
-        { title: 'Weekly accountability', body: 'A coach checking in on you every week — the part most people are missing.' },
-        { title: 'Unlimited coached sessions', body: 'Train as often as the timetable allows for the whole six weeks.' }
-      ],
-
       stories: this.storyData(),
       storyLoop: this.storyLoop(),
       reviewRowA: this.reviewRow(0),
@@ -2399,13 +2299,6 @@ class Component extends DCLogic {
         { name: 'Fusion', color: RED, body: 'A balanced blend of resistance training, cardio and full-body work designed to keep sessions varied, effective and enjoyable.' },
         { name: "Coach's Choice", color: RED, body: 'Sessions programmed by the coach to focus on what the group needs most, while still fitting the bigger training plan.' },
         { name: 'Tough Enough', color: RED, body: 'A tougher session for people who want an extra challenge. Still fully coached and still scalable to your level.' }
-      ],
-
-      challengeAsk: [
-        'Start date for the next block',
-        'What the block costs',
-        'What the measurements involve',
-        'An honest answer on whether it suits you'
       ],
 
       startPoints: [
