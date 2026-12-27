@@ -117,7 +117,7 @@ const schema = {
   availableService: { '@type': 'Service', name: 'Coach-led team training', serviceType: 'Group fitness training' },
 };
 
-const HERO_SIZES = '(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 100vw';
+const HERO_SIZES = '(min-width: 1280px) 700px, (min-width: 1024px) 54vw, 100vw';
 ---
 
 <Layout metadata={metadata}>
@@ -127,7 +127,7 @@ const HERO_SIZES = '(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 100vw';
       as="image"
       type="image/avif"
       media="(min-width: 768px)"
-      imagesrcset="/assets/img/hero-group-1100.avif 1100w, /assets/img/hero-group-1600.avif 1600w"
+      imagesrcset="/assets/img/hero-session-800.avif 800w, /assets/img/hero-session-1100.avif 1100w"
       imagesizes={HERO_SIZES}
       fetchpriority="high"
     />
@@ -136,7 +136,7 @@ const HERO_SIZES = '(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 100vw';
       as="image"
       type="image/avif"
       media="(max-width: 767px)"
-      imagesrcset="/assets/img/hero-group-phone-480.avif 480w, /assets/img/hero-group-phone-828.avif 828w"
+      imagesrcset="/assets/img/hero-session-phone-480.avif 480w, /assets/img/hero-session-phone-828.avif 828w"
       imagesizes="100vw"
       fetchpriority="high"
     />
@@ -144,60 +144,70 @@ const HERO_SIZES = '(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 100vw';
   </Fragment>
 
   <!-- 1. Hero -->
-  <section class="bg-white" data-kf-hero>
+  <section class="kf-dark overflow-hidden border-b-4 border-brand bg-ink text-white" data-kf-hero>
     <div
-      class="mx-auto grid max-w-7xl items-center gap-8 px-5 pt-8 pb-14 md:gap-10 md:px-6 md:pt-16 md:pb-24 lg:grid-cols-[1fr_1.1fr] lg:gap-16"
+      class="mx-auto grid max-w-7xl items-center gap-7 pb-11 md:gap-12 md:px-6 md:pt-12 md:pb-16 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14 lg:py-20"
     >
-      <div class="max-w-xl">
-        <p class="font-semibold text-gray-600">Knight Fitness Morayfield</p>
-        <h1 class="mt-3 text-[2.375rem] leading-[1.05] font-extrabold text-ink sm:text-5xl lg:text-6xl">
-          <span class="whitespace-nowrap">Coach-led</span> training in Morayfield.
-        </h1>
-        <p class="mt-5 text-lg leading-relaxed text-gray-700 md:mt-6 md:text-xl">
-          45-minute coach-led sessions for men and women at 125 Morayfield Road. Your first three sessions are free.
+      <div class="max-w-xl px-5 md:px-0">
+        <p class="font-heading text-[13px] font-bold tracking-[0.16em] text-brand-soft uppercase">
+          125 Morayfield Road · Men &amp; Women
         </p>
-        <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4 md:mt-8">
-          <a href="#book" class="kf-btn kf-btn-primary px-7 text-base">Claim a 3-day pass</a>
+        <h1
+          class="mt-3 text-[2.5rem] leading-[1.02] font-extrabold tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.1rem] lg:leading-[0.98]"
+        >
+          Get fit, get strong, and actually enjoy turning up.
+        </h1>
+        <p class="mt-5 max-w-lg text-lg leading-relaxed text-gray-300 md:text-xl">
+          45-minute coached sessions in Morayfield for every fitness level. Come try your first three sessions free.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 md:mt-8">
           <a
-            href="/schedule"
-            class="font-semibold text-ink underline decoration-gray-400 underline-offset-4 hover:decoration-ink"
+            href="#book"
+            class="kf-btn kf-btn-bright min-h-14 px-8 text-base shadow-[0_12px_32px_-12px_rgb(220_38_38/0.8)]"
+            >Claim your 3-day pass</a
+          >
+          <a
+            href="#timetable"
+            class="font-semibold text-white underline decoration-white/50 decoration-2 underline-offset-[6px] hover:decoration-brand-soft"
           >
             See the timetable
           </a>
         </div>
       </div>
 
-      <picture>
+      <picture
+        class="order-first block md:rounded-md lg:order-none md:shadow-[0_24px_60px_-20px_rgb(0_0_0/0.7)] md:ring-1 md:ring-white/15"
+      >
         <source
           media="(max-width: 767px)"
           type="image/avif"
           sizes="100vw"
-          srcset="/assets/img/hero-group-phone-480.avif 480w, /assets/img/hero-group-phone-828.avif 828w"
+          srcset="/assets/img/hero-session-phone-480.avif 480w, /assets/img/hero-session-phone-828.avif 828w"
         />
         <source
           media="(max-width: 767px)"
           type="image/webp"
           sizes="100vw"
-          srcset="/assets/img/hero-group-phone-480.webp 480w, /assets/img/hero-group-phone-828.webp 828w"
+          srcset="/assets/img/hero-session-phone-480.webp 480w, /assets/img/hero-session-phone-828.webp 828w"
         />
         <source
           type="image/avif"
           sizes={HERO_SIZES}
-          srcset="/assets/img/hero-group-1100.avif 1100w, /assets/img/hero-group-1600.avif 1600w"
+          srcset="/assets/img/hero-session-800.avif 800w, /assets/img/hero-session-1100.avif 1100w"
         />
         <source
           type="image/webp"
           sizes={HERO_SIZES}
-          srcset="/assets/img/hero-group-1100.webp 1100w, /assets/img/hero-group-1600.webp 1600w"
+          srcset="/assets/img/hero-session-800.webp 800w, /assets/img/hero-session-1100.webp 1100w"
         />
         <img
-          src="/assets/img/hero-group-1100.webp"
-          alt="A group of Knight Fitness Morayfield members after a session in the studio"
-          width="1600"
-          height="1200"
+          src="/assets/img/session-group.jpg"
+          alt="Coach Keri taking a group selfie with the Morayfield crew after a session, many in red Knight Fitness shirts"
+          width="1100"
+          height="784"
           fetchpriority="high"
           decoding="async"
-          class="aspect-[4/5] w-full rounded-lg object-cover object-[50%_45%] md:aspect-[4/3]"
+          class="aspect-[1100/784] w-full object-cover object-[30%_50%] md:rounded-md"
         />
       </picture>
     </div>
@@ -258,13 +268,13 @@ const HERO_SIZES = '(min-width: 1280px) 640px, (min-width: 1024px) 52vw, 100vw';
           <figcaption class="mt-2 text-sm text-gray-600">Coach Keri spotting a member on the bench.</figcaption>
         </figure>
         <img
-          src="/assets/img/session-group.jpg"
-          alt="A coach-led team training session in progress"
-          width="1100"
-          height="784"
+          src="/assets/img/bikes.jpg"
+          alt="Two Knight Fitness members smiling on the bike ergs"
+          width="1000"
+          height="1130"
           loading="lazy"
           decoding="async"
-          class="aspect-[4/3] w-full rounded-lg object-cover"
+          class="aspect-[4/3] w-full rounded-lg object-cover object-[50%_25%]"
         />
         <img
           src="/assets/img/community.jpg"

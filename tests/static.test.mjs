@@ -239,26 +239,49 @@ test('all 8 member stories keep their own H.264 video, poster and name', async (
   });
 });
 
-test('the hero is one plain headline, one button to #book and one unobstructed member photo', async () => {
+test('the hero is one headline, one button to #book and the unobstructed session-group photo', async () => {
   const src = await html('/');
   const start = src.indexOf('data-kf-hero');
   assert.ok(start > 0, 'the homepage hero is missing');
   const hero = src.slice(start, src.indexOf('</section>', start));
   assert.equal((hero.match(/<img\b/g) || []).length, 1, 'the hero should render exactly one photo <img>');
-  assert.match(hero, /hero-group-1600\.avif/);
-  assert.match(hero, /hero-group-phone-828\.avif/);
-  assert.match(hero, /hero-group-1100\.webp/);
+  for (const file of [
+    'hero-session-1100.avif',
+    'hero-session-800.avif',
+    'hero-session-1100.webp',
+    'hero-session-800.webp',
+    'hero-session-phone-828.avif',
+    'hero-session-phone-480.avif',
+    'hero-session-phone-828.webp',
+    'hero-session-phone-480.webp',
+  ]) {
+    assert.ok(hero.includes(`/assets/img/${file}`), `the hero is missing ${file}`);
+    assert.ok(existsSync(join(DIST, 'assets/img', file)), `${file} was not built`);
+  }
+  assert.equal(attr(findTag(hero, /<img\b[^>]*>/), 'src'), '/assets/img/session-group.jpg');
+  assert.ok(!/hero-group-/.test(src), 'the homepage still references the old hero-group photo');
+  const preloads = src.match(/<link[^>]*rel="preload"[^>]*as="image"[^>]*>/g) || [];
+  assert.equal(preloads.length, 2, 'the homepage should preload the desktop and phone hero photo');
+  assert.ok(preloads.every((l) => /hero-session-/.test(l)), 'the preloads should point at the new hero photo');
+  const session = src.slice(src.indexOf('What a session looks like'), src.indexOf('id="stories"'));
+  assert.ok(session.includes('keri-coaching-43.jpg'), 'section 2 should keep the Keri coaching photo');
+  assert.ok(!session.includes('session-group'), 'the hero photo should not repeat in section 2');
+  assert.match(hero, /125 Morayfield Road · Men &amp; Women/);
   assert.ok(!/<video\b/.test(hero), 'the hero should not have a video card');
   assert.ok(!/gradient|bg-black\/|backdrop-blur/.test(hero), 'the hero photo should not sit under a dark veil');
   assert.ok(!/absolute/.test(hero), 'nothing should be layered over the hero photo');
   assert.equal((hero.match(/class="[^"]*kf-btn\b/g) || []).length, 1, 'the hero should have one button');
   const cta = findTag(hero, /<a\b[^>]*kf-btn[^>]*>/);
   assert.equal(attr(cta, 'href'), '#book', 'the hero button should go to the enquiry form');
-  assert.match(attr(cta, 'class'), /kf-btn-primary/);
-  assert.match(hero, /kf-btn-primary[^>]*>Claim a 3-day pass</);
-  assert.match(hero, /href="\/schedule"[^>]*>\s*See the timetable\s*</);
+  assert.match(attr(cta, 'class'), /kf-btn-bright/);
+  assert.match(hero, /kf-btn-bright[^>]*>Claim your 3-day pass</);
+  assert.match(hero, /href="#timetable"[^>]*>\s*See the timetable\s*</);
+  assert.match(
+    hero,
+    /45-minute coached sessions in Morayfield for every fitness level\. Come try your first three sessions free\./,
+  );
   const h1 = decode(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(hero)[1].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
-  assert.equal(h1, 'Coach-led training in Morayfield.');
+  assert.equal(h1, 'Get fit, get strong, and actually enjoy turning up.');
 });
 
 test('the homepage has no em dashes, including its title', async () => {

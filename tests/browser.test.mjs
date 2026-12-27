@@ -304,7 +304,7 @@ test('the before & after lightbox opens, steps and closes', async () => {
   }
 });
 
-test('the hero shows one bright, unobstructed member photo at both widths', async () => {
+test('the charcoal hero shows the bright, unobstructed session-group photo at both widths', async () => {
   for (const viewport of [VIEWPORTS.desktop, VIEWPORTS.phone]) {
     const { page, context } = await open('/', viewport);
     try {
@@ -327,16 +327,21 @@ test('the hero shows one bright, unobstructed member photo at both widths', asyn
           bg: getComputedStyle(section).backgroundColor,
           filter: getComputedStyle(img).filter,
           opacity: getComputedStyle(img).opacity,
+          headerBg: getComputedStyle(document.getElementById('header')).backgroundColor,
+          fit: getComputedStyle(img).objectFit,
+          ratio: r.width / r.height,
         };
       });
       assert.equal(hero.imgs, 1, 'the hero should paint exactly one photo');
       assert.equal(hero.videos, 0, 'the hero should not have a video');
       assert.ok(hero.complete, 'the hero photo did not load');
-      assert.match(hero.src, viewport.width < 768 ? /hero-group-phone-(480|828)\.avif/ : /hero-group-(1100|1600)\.avif/);
+      assert.match(hero.src, viewport.width < 768 ? /hero-session-phone-(480|828)\.avif/ : /hero-session-(800|1100)\.avif/);
       assert.ok(hero.w > viewport.width * 0.4 && hero.h > 250, `the hero photo is too small (${hero.w}x${hero.h})`);
       assert.ok(hero.top < viewport.height, 'the hero photo starts below the first screen');
       assert.ok(hero.onTop, 'something is layered over the hero photo');
-      assert.equal(hero.bg, 'rgb(255, 255, 255)', 'the hero background should be light');
+      assert.notEqual(hero.bg, 'rgb(255, 255, 255)', 'the hero should sit on the charcoal band, not plain white');
+      assert.equal(hero.headerBg, hero.bg, 'the header and hero should share the charcoal ink');
+      assert.ok(hero.fit === 'cover' && hero.ratio > 1.3, `the photo crop should keep the whole group in frame (${hero.ratio})`);
       assert.equal(hero.filter, 'none');
       assert.equal(hero.opacity, '1');
     } finally {
@@ -377,6 +382,9 @@ test('the mobile navigation menu opens and closes', async () => {
     await toggle.click();
     assert.ok(await menu.isVisible(), 'menu did not open');
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    const menuAxe = await new AxeBuilder({ page }).include('#header').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const menuBad = menuAxe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+    assert.equal(menuBad.length, 0, `axe found issues in the open mobile menu: ${menuBad.map((v) => v.id).join(', ')}`);
     for (const label of ['Home', 'About', 'Your first visit', 'Schedule', 'Reviews', 'Contact']) {
       assert.ok(await menu.getByRole('link', { name: label, exact: true }).isVisible(), `menu is missing ${label}`);
     }

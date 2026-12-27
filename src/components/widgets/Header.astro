@@ -11,26 +11,26 @@ const current = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const isActive = (href: string) => href === current;
 ---
 
-<header id="header" class="sticky top-0 z-40 w-full border-b border-gray-200 bg-white text-ink">
+<header id="header" class="sticky top-0 z-40 w-full border-b border-white/10 bg-ink text-white">
   <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 md:h-[72px] md:px-6">
     <a href="/" class="flex shrink-0 items-center gap-2.5 rounded-md" aria-label="Knight Fitness Morayfield home">
       <img
-        src="/assets/knight-logo.png"
+        src="/assets/knight-logo-reversed.png"
         alt="Knight Fitness"
         width="156"
         height="40"
         class="h-8 w-auto md:h-10"
         fetchpriority="high"
       />
-      <span class="hidden h-6 w-px bg-gray-300 sm:block" aria-hidden="true"></span>
-      <span class="hidden font-heading text-sm font-bold tracking-wide text-ink uppercase sm:block">Morayfield</span>
+      <span class="hidden h-6 w-px bg-white/30 sm:block" aria-hidden="true"></span>
+      <span class="hidden font-heading text-sm font-bold tracking-wide text-white uppercase sm:block">Morayfield</span>
     </a>
 
     {
       minimal ? (
         <a
           href={PHONE_HREF_INTL}
-          class="rounded-md px-4 py-2 text-sm font-semibold text-ink ring-1 ring-gray-300 hover:bg-band"
+          class="rounded-sm px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/35 hover:bg-white/10"
         >
           {PHONE_DISPLAY}
         </a>
@@ -44,8 +44,8 @@ const isActive = (href: string) => href === current;
                     href={item.href}
                     aria-current={isActive(item.href) ? 'page' : undefined}
                     class:list={[
-                      'py-2 text-[15px] font-medium underline-offset-[6px] transition hover:text-ink hover:underline',
-                      isActive(item.href) ? 'text-ink underline decoration-brand decoration-2' : 'text-gray-700',
+                      'py-2 text-[15px] font-medium underline-offset-[8px] transition hover:text-white hover:underline hover:decoration-white/40 hover:decoration-2',
+                      isActive(item.href) ? 'text-white underline decoration-[#ef4444] decoration-2' : 'text-gray-200',
                     ]}
                   >
                     {item.label}
@@ -56,16 +56,16 @@ const isActive = (href: string) => href === current;
           </nav>
           <a
             href={PHONE_HREF_INTL}
-            class="hidden px-2 py-2 text-[15px] font-semibold text-ink hover:underline xl:inline-flex"
+            class="hidden px-2 py-2 text-[15px] font-semibold text-white tabular-nums hover:underline xl:inline-flex"
           >
             {PHONE_DISPLAY}
           </a>
-          <a href="/get-started" class="kf-btn kf-btn-primary min-h-11 px-4 py-2 text-sm md:px-5">
+          <a href="/get-started" class="kf-btn kf-btn-bright min-h-11 px-4 py-2 text-sm md:px-5">
             Claim 3-day pass
           </a>
           <button
             type="button"
-            class="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink ring-1 ring-gray-300 hover:bg-band lg:hidden"
+            class="inline-flex h-11 w-11 items-center justify-center rounded-sm text-white ring-1 ring-white/35 hover:bg-white/10 lg:hidden"
             aria-label="Open menu"
             aria-expanded="false"
             aria-controls="kf-menu"
@@ -99,7 +99,7 @@ const isActive = (href: string) => href === current;
 
   {
     !minimal && (
-      <div id="kf-menu" class="border-t border-gray-200 bg-white lg:hidden" hidden>
+      <div id="kf-menu" class="border-t border-white/10 bg-ink text-white lg:hidden" hidden>
         <nav aria-label="Mobile" class="mx-auto max-w-7xl px-4 pt-2 pb-5">
           <ul class="flex flex-col">
             {FOOTER_LINKS.map((item) => (
@@ -108,8 +108,10 @@ const isActive = (href: string) => href === current;
                   href={item.href}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   class:list={[
-                    'block rounded-md px-3 py-3 text-lg font-semibold hover:bg-band',
-                    isActive(item.href) ? 'text-brand' : 'text-ink',
+                    'block rounded-sm px-3 py-3 text-lg font-semibold hover:bg-white/10',
+                    isActive(item.href)
+                      ? 'text-white underline decoration-[#ef4444] decoration-2 underline-offset-[6px]'
+                      : 'text-gray-100',
                   ]}
                 >
                   {item.label}
@@ -117,11 +119,11 @@ const isActive = (href: string) => href === current;
               </li>
             ))}
           </ul>
-          <div class="mt-3 grid grid-cols-2 gap-3">
-            <a href={PHONE_HREF_INTL} class="kf-btn kf-btn-outline">
+          <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            <a href={PHONE_HREF_INTL} class="kf-btn kf-btn-ghost-dark">
               Call {PHONE_DISPLAY}
             </a>
-            <a href="/get-started" class="kf-btn kf-btn-primary">
+            <a href="/get-started" class="kf-btn kf-btn-bright">
               Claim 3-day pass
             </a>
           </div>
