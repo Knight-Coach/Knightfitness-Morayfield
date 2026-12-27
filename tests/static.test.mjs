@@ -279,6 +279,50 @@ test('real facts from the previous site are preserved', async () => {
   }
 });
 
+test('the timetable runs six sessions Mon – Thu, four on Friday and two on Saturday', async () => {
+  const six = ['5:00am', '6:00am', '9:30am', '4:30pm', '5:20pm', '6:10pm'];
+  const want = {
+    Monday: six,
+    Tuesday: six,
+    Wednesday: six,
+    Thursday: six,
+    Friday: ['5:00am', '6:00am', '9:30am', '4:30pm'],
+    Saturday: ['6:00am', '7:00am'],
+  };
+  const src = await html('/schedule');
+  const cards = src.split(/<li class="kf-card/).slice(1);
+  for (const [day, slots] of Object.entries(want)) {
+    const card = cards.find((c) => c.includes(`>${day}</h3>`));
+    assert.ok(card, `/schedule is missing ${day}`);
+    assert.match(card, new RegExp(`>${slots.length} sessions<`), `${day} should show ${slots.length} sessions`);
+    const got = [...card.slice(card.indexOf(`aria-label="${day} session times"`)).matchAll(/<li[^>]*>([^<]+)<\/li>/g)]
+      .map((m) => m[1])
+      .slice(0, slots.length + 1);
+    assert.deepEqual(got.slice(0, slots.length), slots, `${day} slots`);
+  }
+
+  for (const route of ['/', '/contact']) {
+    const text = decode((await html(route)).replace(/<[^>]+>/g, ''));
+    assert.ok(text.includes('Mon – Thu: 5:00am, 6:00am, 9:30am, 4:30pm, 5:20pm, 6:10pm'), `${route} Mon – Thu hours`);
+    assert.ok(text.includes('Friday: 5:00am, 6:00am, 9:30am, 4:30pm'), `${route} Friday hours`);
+    assert.ok(text.includes('Saturday: 6:00am, 7:00am'), `${route} Saturday hours`);
+    assert.ok(!text.includes('Tue & Thu'), `${route} still shows a separate Tue & Thu row`);
+  }
+
+  const home = await html('/');
+  const specs = [...home.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => JSON.parse(m[1]))
+    .flatMap((j) => [j, ...(j['@graph'] || [])])
+    .flatMap((j) => j.openingHoursSpecification || []);
+  const daysAt = (opens) => specs.find((s) => s.opens === opens)?.dayOfWeek;
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  assert.deepEqual(daysAt('09:30'), weekdays);
+  assert.deepEqual(daysAt('16:30'), weekdays);
+  assert.deepEqual(daysAt('17:20'), ['Monday', 'Tuesday', 'Wednesday', 'Thursday']);
+  assert.deepEqual(daysAt('18:10'), ['Monday', 'Tuesday', 'Wednesday', 'Thursday']);
+  assert.deepEqual([daysAt('07:00')].flat(), ['Saturday']);
+});
+
 test('the 404 page links back home and to get-started', async () => {
   const src = await html('/404');
   assert.match(src, /href="\/"/);
