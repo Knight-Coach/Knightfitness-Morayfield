@@ -2,6 +2,8 @@
 import Layout from '~/layouts/PageLayout.astro';
 import Eyebrow from '~/components/kf/Eyebrow.astro';
 import EnquiryForm from '~/components/kf/EnquiryForm.astro';
+import ResultCards from '~/components/kf/ResultCards.astro';
+import BeforeAfter from '~/components/kf/BeforeAfter.astro';
 import { PAGES, REVIEWS, REVIEW_STATS, REVIEW_ASSURANCES, GOOGLE_PROFILE, reviewCredit } from '~/data/site';
 
 const metadata = { title: PAGES.reviews.title, description: PAGES.reviews.description };
@@ -164,6 +166,22 @@ const total = REVIEWS.length;
   </section>
 
   <section class="bg-white py-16 md:py-24">
+    <div class="mx-auto max-w-7xl px-5 md:px-6">
+      <div class="max-w-3xl">
+        <Eyebrow num="02">Real member results</Eyebrow>
+        <h2 class="kf-h2 mt-4 text-ink">Names, numbers, no fine print</h2>
+        <p class="mt-4 text-lg text-gray-700">Real Morayfield locals, measured at the start and the end of a six-week block.</p>
+      </div>
+      <div class="mt-10">
+        <ResultCards />
+      </div>
+      <div class="mt-6">
+        <BeforeAfter />
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-band py-16 md:py-24">
     <div class="mx-auto grid max-w-7xl gap-10 px-5 md:px-6 lg:grid-cols-2 lg:gap-14">
       <div>
         <h2 class="kf-h2 text-ink">You've read the reviews. Now it's your turn.</h2>
@@ -184,7 +202,7 @@ const total = REVIEWS.length;
           }
         </ul>
       </div>
-      <div class="rounded-3xl border border-gray-200 bg-band p-5 md:p-7">
+      <div class="rounded-3xl border border-gray-200 bg-white p-5 md:p-7">
         <h3 class="text-2xl font-extrabold text-ink">Drop us a message</h3>
         <p class="mt-2 text-gray-700">
           A coach will reach out to learn about your goals and find the right program. No pressure, no hard sell.

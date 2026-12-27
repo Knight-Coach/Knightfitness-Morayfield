@@ -29,6 +29,8 @@
   --color-brand-dark: #8a1620;
   --color-brand-soft: #fca5a5;
   --color-band: #f3f4f6;
+  /* Warm off-white for alternating homepage sections. */
+  --color-paper: #f7f6f3;
 
   --animate-fade: fadeInUp 0.5s both;
 
@@ -192,16 +194,20 @@ h4 {
 }
 
 @utility kf-btn {
-  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-center font-heading text-[15px] leading-tight font-bold transition duration-150 select-none;
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-6 py-3 text-center font-heading text-[15px] leading-tight font-bold transition duration-150 select-none;
 }
 @utility kf-btn-primary {
-  @apply bg-brand text-white shadow-[0_10px_24px_-12px_rgb(166_27_38/0.7)] hover:bg-brand-dark hover:text-white;
+  @apply bg-brand text-white hover:bg-brand-dark hover:text-white;
 }
 @utility kf-btn-ghost-dark {
   @apply bg-white/5 text-white ring-1 ring-white/35 hover:bg-white/15 hover:text-white;
 }
 @utility kf-btn-outline {
   @apply bg-white text-ink ring-1 ring-gray-300 hover:bg-band;
+}
+/* Brighter red for buttons on the charcoal header and hero: white on #dc2626 is 4.8:1. */
+@utility kf-btn-bright {
+  @apply bg-[#dc2626] text-white hover:bg-brand hover:text-white;
 }
 @utility kf-btn-white {
   @apply bg-white text-ink hover:bg-gray-100;
@@ -229,38 +235,6 @@ h4 {
 .bg-ink .kf-stars,
 .kf-dark .kf-stars {
   color: #fbbf24;
-}
-
-/* Horizontal marquee (homepage Google reviews). Pauses on hover/focus and is
-   disabled entirely for people who prefer reduced motion. */
-.kf-marquee {
-  display: flex;
-  width: max-content;
-  gap: 1rem;
-  animation: kf-marquee var(--kf-marquee-speed, 80s) linear infinite;
-}
-.kf-marquee[data-reverse] {
-  animation-direction: reverse;
-}
-.kf-marquee-wrap:hover .kf-marquee,
-.kf-marquee-wrap:focus-within .kf-marquee {
-  animation-play-state: paused;
-}
-@keyframes kf-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(-50% - 0.5rem));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kf-marquee {
-    animation: none;
-  }
-  .kf-marquee-wrap {
-    overflow-x: auto;
-  }
 }
 
 details.kf-faq > summary {

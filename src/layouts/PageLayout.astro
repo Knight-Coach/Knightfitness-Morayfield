@@ -19,7 +19,7 @@ const { metadata, minimal = false } = Astro.props;
   <slot name="head" slot="head" />
   <a
     href="#main"
-    class="sr-only z-50 rounded-full bg-white px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    class="sr-only z-50 rounded-md bg-white px-4 py-2 font-semibold text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
     >Skip to content</a
   >
   <Header minimal={minimal} />
@@ -29,7 +29,10 @@ const { metadata, minimal = false } = Astro.props;
   <Footer minimal={minimal} />
   {
     !minimal && (
-      <div class="kf-mobile-cta fixed inset-x-0 bottom-0 z-30 grid grid-cols-[auto_1fr] gap-2.5 border-t border-gray-200 bg-white px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(0_0_0/0.25)] md:hidden">
+      <div
+        class="kf-mobile-cta fixed inset-x-0 bottom-0 z-30 grid grid-cols-[auto_1fr] gap-2.5 border-t border-gray-200 bg-white px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] transition-transform duration-200 data-[hide]:translate-y-full md:hidden"
+        data-kf-mobile-cta
+      >
         <a href={PHONE_HREF_INTL} class="kf-btn kf-btn-outline px-6">
           Call
         </a>
@@ -40,3 +43,16 @@ const { metadata, minimal = false } = Astro.props;
     )
   }
 </Layout>
+
+<script>
+  // The sticky phone bar steps aside while the enquiry form (#book) is on screen,
+  // so it never sits on top of the form it points to.
+  const bar = document.querySelector<HTMLElement>('[data-kf-mobile-cta]');
+  const book = document.getElementById('book');
+  if (bar && book && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      bar.toggleAttribute('data-hide', entry.isIntersecting);
+      bar.inert = entry.isIntersecting;
+    }).observe(book);
+  }
+</script>

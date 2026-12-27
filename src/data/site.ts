@@ -30,11 +30,9 @@ export const FORMS = {
   reviews: { src: form('morayfield-reviews'), thanks: '/message-received', title: 'Message Knight Fitness Morayfield' },
 } as const;
 
-export const REASSURE = 'Takes 30 seconds · No card details · No lock-in';
-
 export const PAGES = {
   home: {
-    title: 'Knight Fitness Morayfield — Gym in Morayfield',
+    title: 'Knight Fitness Morayfield | Gym in Morayfield',
     description:
       'Coach-led gym in Morayfield for men and women, also serving Caboolture and Burpengary. Rated 5.0 on Google. Three free sessions, no lock-in.',
   },
@@ -104,26 +102,6 @@ export const FOOTER_LINKS = [
   { label: 'Contact', href: '/contact' },
 ];
 
-export const HERO_CHECKS = [
-  'No intimidating gym culture',
-  'No guesswork on what to do',
-  'No getting left on your own',
-  'Support, structure and real coaching',
-];
-
-export const HERO_STATS = [
-  { value: '5.0', label: 'Rated on Google' },
-  { value: '45 min', label: 'Coach-led sessions' },
-  { value: '3 day', label: 'Free trial pass' },
-];
-
-export const COUNTERS = [
-  { value: '5.0', label: 'Rated on Google' },
-  { value: '100%', label: 'Sessions led by a coach' },
-  { value: '4 yrs', label: 'Coaching Morayfield locals' },
-  { value: 'Zero', label: 'Lock-in contracts' },
-];
-
 export const SYSTEM_POINTS = [
   { num: '01', title: 'Real coaching', body: "So you're never guessing what to do when you walk in." },
   { num: '02', title: 'Clear structure', body: 'So fitness fits your life instead of falling apart when life gets busy.' },
@@ -131,24 +109,7 @@ export const SYSTEM_POINTS = [
   { num: '04', title: 'The right room', body: 'A place where you feel supported, not judged or left behind.' },
 ];
 
-export const PILLARS = [
-  { label: 'Coach-led', body: 'Every single session is guided.' },
-  { label: 'Beginner friendly', body: 'No gym confidence needed.' },
-  { label: 'Built for real life', body: 'Designed for consistency, not heroics.' },
-];
-
-export const COMPARE_COLUMNS = ['Knight Fitness', '24hr gym', '1-on-1 PT', 'Big classes'];
-export const COMPARE_ROWS: { label: string; cells: string[] }[] = [
-  { label: 'Coach-led sessions', cells: ['Yes', 'No', 'Yes', 'Sometimes'] },
-  { label: 'Clear plan & structure', cells: ['Yes', 'No', 'Yes', 'Partial'] },
-  { label: 'Built for beginners', cells: ['Yes', 'No', 'Depends', 'Rarely'] },
-  { label: 'Accountability', cells: ['Yes', 'No', 'Some', 'No'] },
-  { label: 'Supportive environment', cells: ['Yes', 'Rarely', 'Partial', 'Some'] },
-  { label: 'Affordable long term', cells: ['Yes', 'Yes', 'No', 'Yes'] },
-  { label: 'Consistency over years', cells: ['Yes', 'No', 'If it lasts', 'Rarely'] },
-];
-
-export const HOME_FAQS = [
+export const FAQS = [
   {
     q: 'I haven’t trained in years — am I too unfit to start?',
     a: 'That describes most people who walk in. Every movement is scaled to what you can do today, and a coach is beside you the whole session. Several of our members had never set foot in a gym before joining.',
@@ -175,30 +136,6 @@ export const HOME_FAQS = [
   },
 ];
 
-export const STEPS = [
-  {
-    num: '01',
-    title: 'Reach out',
-    body: 'Send a message or claim your pass. We talk through where you are, what you want, and answer your questions before you walk in.',
-    img: '/assets/img/coaches-team.jpg',
-    alt: 'The Knight Fitness Morayfield coaching team',
-  },
-  {
-    num: '02',
-    title: 'Your first session',
-    body: "A coach guides you through everything, step by step. You're never thrown into a random class or left wondering what to do.",
-    img: '/assets/img/session-group.jpg',
-    alt: 'A coach-led team training session in progress',
-  },
-  {
-    num: '03',
-    title: 'Build momentum',
-    body: 'Coaching, structure and community make it easier to keep showing up. Most members say the hardest part was walking in the first time.',
-    img: '/assets/img/community.jpg',
-    alt: 'Knight Fitness members together after a session',
-  },
-];
-
 export const WB_RESULTS = [
   { src: '/assets/img/wb-grant.jpg', name: 'Grant Piper', result: '−7 kg', period: 'in 6 weeks', alt: 'Grant Piper holding a sign reading I lost 7 kgs in 6 weeks' },
   { src: '/assets/img/wb-renee.jpg', name: 'Renee Price', result: '−6 kg', period: 'in 6 weeks', alt: 'Renee Price holding a sign reading I lost 6 kgs in 6 weeks' },
@@ -214,9 +151,6 @@ export const WB_RESULTS = [
 
 /** Before & after photos. */
 export const TRANSFORMS = ['/assets/img/tf-1.jpg', '/assets/img/tf-2.jpg', '/assets/img/tf-3.jpg', '/assets/img/tf-4.jpg'];
-
-export const HERO_VIDEO = '/assets/video/hero-540.mp4';
-export const HERO_VIDEO_POSTER = '/assets/img/hero-video-poster.webp';
 
 /** H.264 + AAC, faststart, served locally so phones and Chromium can play them. */
 export const STORIES = [
@@ -337,24 +271,6 @@ export const reviewCredit = (r: Review) =>
   r.reviewCount +
   (r.reviewCount === 1 ? ' review' : ' reviews') +
   (r.photoCount ? ' · ' + r.photoCount + ' photos' : '');
-
-/**
- * The three homepage review rows, shaped exactly as the old site did: reviews over 60
- * characters, dealt round-robin into three rows of ten, each quote cut at 150 characters.
- */
-export const reviewRows = (): (Review & { quote: string })[][] => {
-  const CAP = 150;
-  const pool = REVIEWS.filter((r) => r.text.length > 60);
-  const rows: Review[][] = [[], [], []];
-  pool.forEach((r, i) => rows[i % 3].push(r));
-  return rows.map((row) =>
-    row.slice(0, 10).map((r) => {
-      const flat = r.text.replace(/\s*\n+\s*/g, ' ').trim();
-      const cut = flat.length > CAP ? flat.slice(0, CAP).replace(/\s+\S*$/, '') + '…' : flat;
-      return { ...r, quote: '“' + cut + '”' };
-    })
-  );
-};
 
 // Confirmation pages (thank-you.html / message-received.html).
 export const THANK_YOU_STEPS = [
